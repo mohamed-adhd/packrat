@@ -1,23 +1,11 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
-        x:Class="packrat.Views.HomeWindow"
-        Icon="/Assets/avalonia-logo.ico"
-        Title="packrat"
-        Width="1280" Height="720"
-        MinWidth="1000" MinHeight="620"
-        WindowStartupLocation="CenterScreen">
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
+             x:Class="packrat.Views.HomeView">
 
-  <Window.Background>
-    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-      <GradientStop Color="#101A33" Offset="0"/>
-      <GradientStop Color="#0A1020" Offset="1"/>
-    </LinearGradientBrush>
-  </Window.Background>
-
-  <Window.Resources>
+  <UserControl.Resources>
     <!-- Accent -->
     <SolidColorBrush x:Key="Orange">#EE8A3C</SolidColorBrush>
     <SolidColorBrush x:Key="OrangeHover">#F59E58</SolidColorBrush>
@@ -35,9 +23,9 @@
     <SolidColorBrush x:Key="TextMain">#EEF2FA</SolidColorBrush>
     <SolidColorBrush x:Key="Muted">#8E9BBA</SolidColorBrush>
     <SolidColorBrush x:Key="Ink">#0A1020</SolidColorBrush>
-  </Window.Resources>
+  </UserControl.Resources>
 
-  <Window.Styles>
+  <UserControl.Styles>
 
     <!-- Sidebar nav buttons -->
     <Style Selector="Button.nav">
@@ -149,9 +137,15 @@
       <Setter Property="Foreground" Value="{StaticResource Ink}"/>
     </Style>
 
-  </Window.Styles>
+  </UserControl.Styles>
 
   <Grid ColumnDefinitions="240,*">
+    <Grid.Background>
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#101A33" Offset="0"/>
+        <GradientStop Color="#0A1020" Offset="1"/>
+      </LinearGradientBrush>
+    </Grid.Background>
 
     <!-- ============ SIDEBAR ============ -->
     <Border Grid.Column="0"
@@ -330,4 +324,4 @@
 
     </Grid>
   </Grid>
-</Window>
+</UserControl>
