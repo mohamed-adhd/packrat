@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.Input;
+﻿using System;
+using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 namespace packrat.ViewModels;
 
@@ -15,6 +16,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (await client.login(Email, Password))
         {
+            System.Console.WriteLine("u in");
             Current_page = new HomeViewModel();
         }
     }
