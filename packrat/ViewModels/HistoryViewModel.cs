@@ -10,6 +10,6 @@ public partial class HistoryViewModel : ViewModelBase
 
     public HistoryViewModel(ViewModelBase cur)
     {
-        current_page = cur;
+        Current_page = cur;
     }
 }

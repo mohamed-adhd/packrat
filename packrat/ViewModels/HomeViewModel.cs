@@ -10,12 +10,12 @@ public partial class HomeViewModel : ViewModelBase
 
     public HomeViewModel(ViewModelBase cur)
     {
-        current_page = cur;
+        Current_page = cur;
     }
 
     [RelayCommand]
     void switchistory()
     {
-        current_page = new HistoryViewModel(current_page);
+        Current_page = new HistoryViewModel(Current_page);
     }
 }
