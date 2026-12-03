@@ -185,7 +185,7 @@
             </StackPanel>
           </Button>
 
-          <Button x:Name="StatusNavButton" Classes="nav">
+          <Button x:Name="StatusNavButton" Classes="nav" Command="{Binding Switchistory}">
             <StackPanel Orientation="Horizontal" Spacing="14">
               <Path Width="18" Height="18" Stretch="Uniform"
                     Data="M3,12 H7 L10,5 L14,19 L17,12 H21"/>

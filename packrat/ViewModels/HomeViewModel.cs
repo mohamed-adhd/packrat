@@ -1,3 +1,5 @@
+using CommunityToolkit.Mvvm.Input;
+
 namespace packrat.ViewModels;
 using System;
 using CommunityToolkit;
@@ -9,5 +11,11 @@ public partial class HomeViewModel : ViewModelBase
     public HomeViewModel(ViewModelBase cur)
     {
         current_page = cur;
+    }
+
+    [RelayCommand]
+    void switchistory()
+    {
+        current_page = new HistoryViewModel(current_page);
     }
 }
