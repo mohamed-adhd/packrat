@@ -17,7 +17,7 @@ public partial class MainWindowViewModel : ViewModelBase
         if (await client.login(Email, Password))
         {
             System.Console.WriteLine("u in");
-            Current_page = new HomeViewModel();
+            Current_page = new HomeViewModel(current_page);
         }
     }
 }
