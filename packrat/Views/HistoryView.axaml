@@ -376,7 +376,7 @@
                     <Grid ColumnDefinitions="2*,2.5*,1.1*,1.2*,1.6*">
 
                       <TextBlock Grid.Column="0"
-                                 Text="{Binding ZipName}"
+                                 Text="{Binding zipName}"
                                  Foreground="{StaticResource TextMain}"
                                  FontSize="14"
                                  FontWeight="Medium"

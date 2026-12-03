@@ -2,14 +2,19 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace packrat.ViewModels;
 using System;
+using System.Collections.Generic;
 using CommunityToolkit;
+using packrat.Models;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 public partial class HistoryViewModel : ViewModelBase
 {
+    [ObservableProperty] private List<HistoryItem> items;
     [ObservableProperty] private ViewModelBase current_page;
     [ObservableProperty] private int packsDone;
     [ObservableProperty] private int totalminutes;
     [ObservableProperty] private int totalCompressed;
+    [ObservableProperty] private int totalHours;
 
 
     public HistoryViewModel(ViewModelBase cur)
