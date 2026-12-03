@@ -234,20 +234,18 @@
       </StackPanel>
 
       <!-- Center content -->
-      <Grid Grid.Row="1" ColumnDefinitions="320,*,320" Margin="32,0">
+      <Grid Grid.Row="1" Margin="32,0">
 
         <!-- Welcome -->
-        <TextBlock Grid.Column="1"
-                   Text="Welcome back"
+        <TextBlock Text="Welcome back"
                    Foreground="{StaticResource TextMain}"
-                   FontSize="56"
+                   FontSize="48"
                    FontWeight="Bold"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"/>
 
         <!-- Arc gauge card (left, vertically centered) -->
-        <Border Grid.Column="0"
-                Width="288"
+        <Border Width="288"
                 HorizontalAlignment="Left"
                 VerticalAlignment="Center"
                 Background="{StaticResource Panel}"
