@@ -28,5 +28,8 @@
     <Compile Update="Views\HomeView.cs">
       <DependentUpon>HomeView.axaml</DependentUpon>
     </Compile>
+    <Compile Update="Views\HistoryView.axaml.cs">
+      <DependentUpon>HistoryView.axaml</DependentUpon>
+    </Compile>
   </ItemGroup>
 </Project>
