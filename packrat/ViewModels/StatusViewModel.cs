@@ -1,15 +1,17 @@
 using CommunityToolkit.Mvvm.Input;
 
 namespace packrat.ViewModels;
-using System;
+using System.Collections.Generic;
 using CommunityToolkit;
 using CommunityToolkit.Mvvm.ComponentModel;
+using packrat.Models;
 public partial class StatusViewModel : ViewModelBase
 {
     [ObservableProperty] private ViewModelBase current_page;
     [ObservableProperty] private string usageText;
     [ObservableProperty] private string freeText;
     [ObservableProperty] private int usedPercent;
+    [ObservableProperty] private List<ZipEntry> zips;
 
     public StatusViewModel(ViewModelBase cur)
     {
@@ -18,6 +20,11 @@ public partial class StatusViewModel : ViewModelBase
 
     [RelayCommand]
     public void UpgradePlan()
+    {
+        
+    }
+    [RelayCommand]
+    public void DeleteZip()
     {
         
     }
