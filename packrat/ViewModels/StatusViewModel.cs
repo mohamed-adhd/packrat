@@ -28,4 +28,14 @@ public partial class StatusViewModel : ViewModelBase
     {
         
     }
+    [RelayCommand]
+    public void logout()
+    {
+        Current_page = new MainWindowViewModel();
+    }
+    [RelayCommand]
+    public void switchistory()
+    {
+        Current_page = new HistoryViewModel(Current_page);
+    }
 }

@@ -22,4 +22,15 @@ public partial class HistoryViewModel : ViewModelBase
         Current_page = cur;
         
     }
+
+    [RelayCommand]
+    public void switchstat()
+    {
+        Current_page = new StatusViewModel(Current_page);
+    }
+    [RelayCommand]
+    public void logout()
+    {
+        Current_page = new MainWindowViewModel();
+    }
 }
