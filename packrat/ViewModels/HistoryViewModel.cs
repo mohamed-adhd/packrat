@@ -33,4 +33,9 @@ public partial class HistoryViewModel : ViewModelBase
     {
         Current_page = new MainWindowViewModel();
     }
+    [RelayCommand]
+    public void homeswitch()
+    {
+        Current_page = new HomeViewModel(Current_page);
+    }
 }
