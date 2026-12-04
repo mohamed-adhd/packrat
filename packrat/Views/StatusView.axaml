@@ -1,0 +1,467 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
+             xmlns:vm="using:packrat.ViewModels"
+             xmlns:models="using:packrat.Models"
+             x:Class="packrat.Views.StatusView"
+             x:DataType="vm:StatusViewModel">
+
+  <UserControl.Resources>
+    <!-- Accent -->
+    <SolidColorBrush x:Key="Orange">#EE8A3C</SolidColorBrush>
+    <SolidColorBrush x:Key="OrangeHover">#F59E58</SolidColorBrush>
+    <SolidColorBrush x:Key="OrangePressed">#D4722A</SolidColorBrush>
+    <SolidColorBrush x:Key="WarmRed">#E5503F</SolidColorBrush>
+
+    <!-- Navy surfaces -->
+    <SolidColorBrush x:Key="Sidebar">#0C1428</SolidColorBrush>
+    <SolidColorBrush x:Key="Panel">#131D36</SolidColorBrush>
+    <SolidColorBrush x:Key="Field">#18243F</SolidColorBrush>
+    <SolidColorBrush x:Key="Line">#25355A</SolidColorBrush>
+    <SolidColorBrush x:Key="Track">#1F2D4E</SolidColorBrush>
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="TextMain">#EEF2FA</SolidColorBrush>
+    <SolidColorBrush x:Key="Muted">#8E9BBA</SolidColorBrush>
+    <SolidColorBrush x:Key="Ink">#0A1020</SolidColorBrush>
+    <SolidColorBrush x:Key="Green">#5FD0A3</SolidColorBrush>
+    <SolidColorBrush x:Key="RowLine">#1B2947</SolidColorBrush>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+
+    <!-- Sidebar nav buttons -->
+    <Style Selector="Button.nav">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Padding" Value="16,0"/>
+      <Setter Property="MinHeight" Value="46"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.nav /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="Button.nav Path">
+      <Setter Property="Stroke" Value="{StaticResource Muted}"/>
+      <Setter Property="StrokeThickness" Value="1.8"/>
+      <Setter Property="StrokeLineCap" Value="Round"/>
+      <Setter Property="StrokeJoin" Value="Round"/>
+    </Style>
+
+    <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#16213D"/>
+      <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+    </Style>
+    <Style Selector="Button.nav:pointerover Path">
+      <Setter Property="Stroke" Value="{StaticResource TextMain}"/>
+    </Style>
+
+    <Style Selector="Button.nav:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1B2848"/>
+    </Style>
+
+    <Style Selector="Button.nav.active /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1E2B4B"/>
+      <Setter Property="Foreground" Value="{StaticResource Orange}"/>
+    </Style>
+    <Style Selector="Button.nav.active Path">
+      <Setter Property="Stroke" Value="{StaticResource Orange}"/>
+    </Style>
+
+    <Style Selector="Button.nav.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#2A1B2C"/>
+      <Setter Property="Foreground" Value="{StaticResource WarmRed}"/>
+    </Style>
+    <Style Selector="Button.nav.danger:pointerover Path">
+      <Setter Property="Stroke" Value="{StaticResource WarmRed}"/>
+    </Style>
+
+    <!-- Round icon button (settings) -->
+    <Style Selector="Button.iconbtn">
+      <Setter Property="Width" Value="42"/>
+      <Setter Property="Height" Value="42"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="CornerRadius" Value="21"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.iconbtn /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Panel}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="Button.iconbtn Path">
+      <Setter Property="Stroke" Value="{StaticResource Muted}"/>
+      <Setter Property="StrokeThickness" Value="1.7"/>
+      <Setter Property="StrokeLineCap" Value="Round"/>
+      <Setter Property="StrokeJoin" Value="Round"/>
+    </Style>
+    <Style Selector="Button.iconbtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Field}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Orange}"/>
+    </Style>
+    <Style Selector="Button.iconbtn:pointerover Path">
+      <Setter Property="Stroke" Value="{StaticResource Orange}"/>
+    </Style>
+
+    <!-- Primary button -->
+    <Style Selector="Button.primary">
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="MinHeight" Value="56"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="FontSize" Value="17"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Orange}"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.15"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource OrangeHover}"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource OrangePressed}"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    </Style>
+
+    <!-- Stat cards -->
+    <Style Selector="Border.stat">
+      <Setter Property="Background" Value="{StaticResource Panel}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="16"/>
+      <Setter Property="Padding" Value="24,22"/>
+      <Setter Property="BoxShadow" Value="0 16 40 0 #44000000"/>
+    </Style>
+    <Style Selector="TextBlock.statlabel">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="LetterSpacing" Value="1.5"/>
+    </Style>
+    <Style Selector="TextBlock.statvalue">
+      <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+      <Setter Property="FontSize" Value="36"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+    <Style Selector="TextBlock.statunit">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Margin" Value="6,0,0,7"/>
+      <Setter Property="VerticalAlignment" Value="Bottom"/>
+    </Style>
+
+    <!-- List -->
+    <Style Selector="TextBlock.colhead">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="LetterSpacing" Value="1.4"/>
+    </Style>
+    <Style Selector="Border.row">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="{StaticResource RowLine}"/>
+      <Setter Property="BorderThickness" Value="0,0,0,1"/>
+      <Setter Property="Padding" Value="24,15"/>
+    </Style>
+    <Style Selector="Border.row:pointerover">
+      <Setter Property="Background" Value="#16213D"/>
+    </Style>
+    <Style Selector="Border.pill">
+      <Setter Property="CornerRadius" Value="999"/>
+      <Setter Property="Padding" Value="12,4"/>
+      <Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+    <Style Selector="Border.chip">
+      <Setter Property="CornerRadius" Value="7"/>
+      <Setter Property="Padding" Value="10,4"/>
+      <Setter Property="HorizontalAlignment" Value="Left"/>
+      <Setter Property="Background" Value="{StaticResource Field}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+
+    <!-- Delete (trash) button -->
+    <Style Selector="Button.deletebtn">
+      <Setter Property="Width" Value="38"/>
+      <Setter Property="Height" Value="38"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.deletebtn /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="Button.deletebtn Path">
+      <Setter Property="Stroke" Value="{StaticResource Muted}"/>
+      <Setter Property="StrokeThickness" Value="1.7"/>
+      <Setter Property="StrokeLineCap" Value="Round"/>
+      <Setter Property="StrokeJoin" Value="Round"/>
+    </Style>
+    <Style Selector="Button.deletebtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#2A1B2C"/>
+    </Style>
+    <Style Selector="Button.deletebtn:pointerover Path">
+      <Setter Property="Stroke" Value="{StaticResource WarmRed}"/>
+    </Style>
+
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="240,*">
+    <Grid.Background>
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#101A33" Offset="0"/>
+        <GradientStop Color="#0A1020" Offset="1"/>
+      </LinearGradientBrush>
+    </Grid.Background>
+
+    <!-- ============ SIDEBAR ============ -->
+    <Border Grid.Column="0"
+            Background="{StaticResource Sidebar}"
+            BorderBrush="#1B2947"
+            BorderThickness="0,0,1,0">
+
+      <Grid RowDefinitions="Auto,*,Auto" Margin="16,24,16,20">
+
+        <!-- Brand -->
+        <StackPanel Grid.Row="0" Margin="10,0,0,32" Spacing="8">
+          <TextBlock Text="packrat"
+                     Foreground="{StaticResource TextMain}"
+                     FontSize="22"
+                     FontWeight="Bold"/>
+          <Border Width="28" Height="3" CornerRadius="2"
+                  HorizontalAlignment="Left"
+                  Background="{StaticResource Orange}"/>
+        </StackPanel>
+
+        <!-- Nav -->
+        <StackPanel Grid.Row="1" Spacing="6">
+
+          <Button x:Name="HomeNavButton" Classes="nav">
+            <StackPanel Orientation="Horizontal" Spacing="14">
+              <Path Width="18" Height="18" Stretch="Uniform"
+                    Data="M3,11 L12,3 L21,11 M5,10 V20 H10 V14 H14 V20 H19 V10"/>
+              <TextBlock Text="Home" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="HistoryNavButton" Classes="nav">
+            <StackPanel Orientation="Horizontal" Spacing="14">
+              <Path Width="18" Height="18" Stretch="Uniform"
+                    Data="M12,3 A9,9 0 1 0 12,21 A9,9 0 1 0 12,3 M12,7 V12 L15.5,14"/>
+              <TextBlock Text="History" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="StatusNavButton" Classes="nav active">
+            <StackPanel Orientation="Horizontal" Spacing="14">
+              <Path Width="18" Height="18" Stretch="Uniform"
+                    Data="M3,12 H7 L10,5 L14,19 L17,12 H21"/>
+              <TextBlock Text="Status" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+        </StackPanel>
+
+        <!-- Logout -->
+        <Button x:Name="LogoutButton" Grid.Row="2" Classes="nav danger">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <Path Width="18" Height="18" Stretch="Uniform"
+                  Data="M9,4 H5 V20 H9 M15,8 L19,12 L15,16 M19,12 H9"/>
+            <TextBlock Text="Logout" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+
+      </Grid>
+    </Border>
+
+    <!-- ============ MAIN AREA ============ -->
+    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" Margin="40,22,40,32">
+
+      <!-- Title + user -->
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,26">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="4">
+          <TextBlock Text="Status"
+                     Foreground="{StaticResource TextMain}"
+                     FontSize="30"
+                     FontWeight="Bold"/>
+          <TextBlock Text="Your cloud storage and stored zips."
+                     Foreground="{StaticResource Muted}"
+                     FontSize="14"/>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16"
+                    VerticalAlignment="Top">
+          <TextBlock x:Name="UsernameText"
+                     Text="mohamed"
+                     Foreground="{StaticResource TextMain}"
+                     FontSize="15"
+                     FontWeight="Medium"
+                     VerticalAlignment="Center"/>
+          <Button x:Name="SettingsButton" Classes="iconbtn">
+            <Path Width="20" Height="20" Stretch="Uniform"
+                  Data="M12,9 A3,3 0 1 0 12,15 A3,3 0 1 0 12,9
+                        M12,5.5 A6.5,6.5 0 1 0 12,18.5 A6.5,6.5 0 1 0 12,5.5
+                        M12,3 V5.5 M12,18.5 V21 M3,12 H5.5 M18.5,12 H21
+                        M16.6,7.4 L18.4,5.6 M7.4,7.4 L5.6,5.6
+                        M16.6,16.6 L18.4,18.4 M7.4,16.6 L5.6,18.4"/>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- Storage card -->
+      <Border Grid.Row="1"
+              Background="{StaticResource Panel}"
+              BorderBrush="{StaticResource Line}"
+              BorderThickness="1"
+              CornerRadius="16"
+              Padding="28,26"
+              Margin="0,0,0,24"
+              BoxShadow="0 16 40 0 #44000000">
+
+        <Grid ColumnDefinitions="*,Auto,Auto">
+
+          <!-- Bar -->
+          <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="12">
+            <TextBlock Text="CLOUD STORAGE"
+                       Foreground="{StaticResource Muted}"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       LetterSpacing="1.5"/>
+
+            <ProgressBar x:Name="StorageBar"
+                         Minimum="0" Maximum="100"
+                         Value="{Binding UsedPercent}"
+                         Height="14" MinHeight="14"
+                         CornerRadius="7"
+                         Background="{StaticResource Track}">
+              <ProgressBar.Foreground>
+                <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                  <GradientStop Color="#F5A25A" Offset="0"/>
+                  <GradientStop Color="#EE8A3C" Offset="0.55"/>
+                  <GradientStop Color="#E5503F" Offset="1"/>
+                </LinearGradientBrush>
+              </ProgressBar.Foreground>
+            </ProgressBar>
+
+            <TextBlock Text="{Binding FreeText}"
+                       Foreground="{StaticResource Muted}"
+                       FontSize="13"/>
+          </StackPanel>
+
+          <!-- Percentage + MB -->
+          <StackPanel Grid.Column="1"
+                      VerticalAlignment="Center"
+                      Margin="44,0"
+                      Spacing="2">
+            <TextBlock Text="{Binding UsedPercent, StringFormat={}{0:0}%}"
+                       Foreground="{StaticResource TextMain}"
+                       FontSize="40"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Right"/>
+            <TextBlock Text="{Binding UsageText}"
+                       Foreground="{StaticResource Muted}"
+                       FontSize="13"
+                       HorizontalAlignment="Right"/>
+          </StackPanel>
+
+          <!-- Upgrade -->
+          <Button x:Name="UpgradeButton"
+                  Grid.Column="2"
+                  Classes="primary"
+                  Content="Upgrade plan"
+                  Width="170"
+                  MinHeight="50"
+                  VerticalAlignment="Center"
+                  Command="{Binding UpgradePlanCommand}"/>
+
+        </Grid>
+      </Border>
+
+      <!-- Zip list -->
+      <Border Grid.Row="2"
+              Background="{StaticResource Panel}"
+              BorderBrush="{StaticResource Line}"
+              BorderThickness="1"
+              CornerRadius="16"
+              ClipToBounds="True">
+
+        <Grid RowDefinitions="Auto,Auto,*">
+
+          <!-- Column headers -->
+          <Grid Grid.Row="0"
+                ColumnDefinitions="*,140,38"
+                Margin="24,16">
+            <TextBlock Grid.Column="0" Classes="colhead" Text="ZIP NAME"/>
+            <TextBlock Grid.Column="1" Classes="colhead" Text="SIZE"/>
+          </Grid>
+
+          <Border Grid.Row="1" Height="1" Background="{StaticResource Line}"/>
+
+          <!-- Rows -->
+          <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Zips}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:ZipEntry">
+                  <Border Classes="row" Padding="24,10">
+                    <Grid ColumnDefinitions="*,140,38">
+
+                      <TextBlock Grid.Column="0"
+                                 Text="{Binding Name}"
+                                 Foreground="{StaticResource TextMain}"
+                                 FontSize="14"
+                                 FontWeight="Medium"
+                                 TextTrimming="CharacterEllipsis"
+                                 VerticalAlignment="Center"
+                                 Margin="0,0,16,0"/>
+
+                      <TextBlock Grid.Column="1"
+                                 Text="{Binding SizeText}"
+                                 Foreground="{StaticResource Muted}"
+                                 FontSize="14"
+                                 VerticalAlignment="Center"/>
+
+                      <Button Grid.Column="2"
+                              Classes="deletebtn"
+                              ToolTip.Tip="Delete"
+                              Command="{Binding $parent[UserControl].((vm:StatusViewModel)DataContext).DeleteZipCommand}"
+                              CommandParameter="{Binding}">
+                        <Path Width="18" Height="18" Stretch="Uniform"
+                              Data="M4,7 H20 M10,7 V4 H14 V7 M6,7 L7,20 H17 L18,7 M10,11 V16 M14,11 V16"/>
+                      </Button>
+
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+        </Grid>
+      </Border>
+
+    </Grid>
+  </Grid>
+</UserControl>
