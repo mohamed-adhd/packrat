@@ -2,12 +2,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace packrat.Models;
 
-public class HistoryItem
+public partial class HistoryItem : ObservableObject
 {
-    public string zipName;
-    public string sourceName;
-    public bool uploaded;
-    public string Algorithm;
-    public string size;
-
+    [ObservableProperty] private string zipName = "";
+    [ObservableProperty] private string sourceName = "";
+    [ObservableProperty] private bool uploaded;
+    [ObservableProperty] private string algorithm = "";
+    [ObservableProperty] private string size = "";
 }
