@@ -38,6 +38,25 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
 
 
 
+app.MapPost("/register", async (RegisterRequest body, NpgsqlDataSource db) =>
+{
+    await using var cmd = db.CreateCommand("SELECT COUNT(*) FROM users WHERE email = $1");
+    cmd.Parameters.AddWithValue(body.email);
+    var count = (long)(await cmd.ExecuteScalarAsync())!;
+    if (count==0){
+        return Results.Ok(new { msg = "email" });
+    }
+
+
+    await using var cmdo = db.CreateCommand("INSERT INTO users (name,aftername,email,password,creation_date) VALUES($1,$2,$3,$4,CURRENT_DATE) RETURNING *;");
+    cmdo.Parameters.AddWithValue(body.name);
+    cmdo.Parameters.AddWithValue(body.aftername);
+    cmdo.Parameters.AddWithValue(body.email);
+    cmdo.Parameters.AddWithValue(body.password);
+    var county = (long)(await cmdo.ExecuteScalarAsync())!;
+    return county!=null ? Results.Ok(new { pass = true }) : Results.Ok(new{pass = false});
+});
+
 
 
 
@@ -61,3 +80,4 @@ static string ToNpgsql(string url)
 }
 
 record LoginRequest(string email, string password);
+record RegisterRequest(string name,string aftername,string email, string password);
