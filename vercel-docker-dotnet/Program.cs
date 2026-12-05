@@ -24,14 +24,14 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
     }
 
 
-    await using var cmd = db.CreateCommand("SELECT COUNT(*) FROM users WHERE email = $1 AND password = $2");
+    await using var cmdo = db.CreateCommand("SELECT COUNT(*) FROM users WHERE email = $1 AND password = $2");
     
     
-    cmd.Parameters.AddWithValue(body.email);
-    cmd.Parameters.AddWithValue(body.password);
+    cmdo.Parameters.AddWithValue(body.email);
+    cmdo.Parameters.AddWithValue(body.password);
 
-    var count = (long)(await cmd.ExecuteScalarAsync())!;
-    return count > 0
+    var county = (long)(await cmdo.ExecuteScalarAsync())!;
+    return county > 0
         ? Results.Ok(new { pass = true })
         : Results.OK(new{pass = false});
 });
