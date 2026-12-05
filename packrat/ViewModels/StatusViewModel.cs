@@ -7,15 +7,15 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using packrat.Models;
 public partial class StatusViewModel : ViewModelBase
 {
-    [ObservableProperty] private ViewModelBase current_page;
+    private readonly MainWindowViewModel _main;
     [ObservableProperty] private string usageText;
     [ObservableProperty] private string freeText;
     [ObservableProperty] private int usedPercent;
     [ObservableProperty] private List<ZipEntry> zips;
 
-    public StatusViewModel(ViewModelBase cur)
+    public StatusViewModel(MainWindowViewModel cur)
     {
-        Current_page = cur;
+        _main = cur;
     }
 
     [RelayCommand]
@@ -31,16 +31,16 @@ public partial class StatusViewModel : ViewModelBase
     [RelayCommand]
     public void logout()
     {
-        Current_page = new MainWindowViewModel();
-    }
+        _main.Logout();
+        }
     [RelayCommand]
     public void switchistory()
     {
-        Current_page = new HistoryViewModel(Current_page);
+        _main.GoHistory();
     }
     [RelayCommand]
     public void homeswitch()
     {
-        Current_page = new HomeViewModel(Current_page);
+        _main.GoHome();
     }
 }

@@ -2,22 +2,29 @@
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 namespace packrat.ViewModels;
-
+using System.Threading.Tasks;
 using packrat.Models;
 public partial class MainWindowViewModel : ViewModelBase
 {
-    [ObservableProperty] private ViewModelBase current_page;
-    [ObservableProperty] public string email;
-    [ObservableProperty] public string password;
-    public ApiClient client=new();
+    [ObservableProperty] private ViewModelBase? current_page;
+    [ObservableProperty] private string email = "";
+    [ObservableProperty] private string password = "";
+    public ApiClient client = new();
 
-    [RelayCommand] 
-    async void Loginn()
+    public MainWindowViewModel()
+    {
+        
+    }
+
+    [RelayCommand]
+    async Task Loginn()
     {
         if (await client.login(Email, Password))
-        {
-            System.Console.WriteLine("u in");
             Current_page = new HomeViewModel(this);
-        }
     }
+
+    public void GoHome()=> Current_page = new HomeViewModel(this);
+    public void GoHistory()=> Current_page = new HistoryViewModel(this);
+    public void GoStatus()=> Current_page = new StatusViewModel(this);
+    public void Logout(){ Email = ""; Password = ""; Current_page = null; }
 }

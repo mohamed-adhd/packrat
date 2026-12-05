@@ -6,16 +6,28 @@ using CommunityToolkit;
 using CommunityToolkit.Mvvm.ComponentModel;
 public partial class HomeViewModel : ViewModelBase
 {
-    [ObservableProperty] private ViewModelBase current_page;
+    private readonly MainWindowViewModel _main;
 
-    public HomeViewModel(ViewModelBase cur)
-    {
-        Current_page = cur;
+    public HomeViewModel(MainWindowViewModel cur)
+    {   
+        _main=cur;
     }
 
     [RelayCommand]
     void switchistory()
     {
-        Current_page = new HistoryViewModel(Current_page);
+        _main.GoHistory();
+    }
+    [RelayCommand]
+    void switchstatus()
+    {
+        _main.GoStatus();
+    }
+
+    [RelayCommand]
+    void logout()
+    {
+        _main.Logout();
+        
     }
 }
