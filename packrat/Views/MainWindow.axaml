@@ -194,7 +194,7 @@
                        VerticalAlignment="Center"/>
             <Button x:Name="SignUpButton"
                     Classes="link"
-                    Content="Sign up"/>
+                    Content="Sign up" Command="{Binding registerCommand}"/>
           </StackPanel>
 
         </StackPanel>

@@ -16,6 +16,13 @@ public partial  class RegisterViewModel : ViewModelBase
     [ObservableProperty] public string lastName = "";
     [ObservableProperty] public string firstName = "";
 
+    public RegisterViewModel(MainWindowViewModel s)
+    {
+        _main = s;
+    }
+    
+    
+    
     [RelayCommand]
     void  GoToLogin()
     {

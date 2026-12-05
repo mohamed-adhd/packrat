@@ -22,6 +22,11 @@ public partial class MainWindowViewModel : ViewModelBase
         if (await client.login(Email, Password))
             Current_page = new HomeViewModel(this);
     }
+    [RelayCommand]
+    void register()
+    {
+            Current_page = new RegisterViewModel(this);
+    }
 
     public void GoHome()=> Current_page = new HomeViewModel(this);
     public void GoHistory()=> Current_page = new HistoryViewModel(this);
