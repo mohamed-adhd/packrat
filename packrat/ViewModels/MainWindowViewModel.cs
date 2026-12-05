@@ -9,6 +9,8 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private ViewModelBase? current_page;
     [ObservableProperty] private string email = "";
     [ObservableProperty] private string password = "";
+    [ObservableProperty] private bool isError;
+    [ObservableProperty] private string message = "";
     public ApiClient client = new();
 
     public MainWindowViewModel()
@@ -19,13 +21,26 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     async Task Loginn()
     {
-        if (await client.login(Email, Password))
+        int x = await client.login(Email, Password);
+        if (x == 100)
+        {
             Current_page = new HomeViewModel(this);
+        }else if (x == 99)
+        {
+            IsError = true;
+            Message = "something went wrong , try again";
+        }else if (x == 102)
+        {
+            IsError = true;
+            Message = "email doesnt exist";
+        }
     }
+
     [RelayCommand]
-    void register()
+    async Task regista()
     {
-            Current_page = new RegisterViewModel(this);
+        Current_page = new RegisterViewModel(this);
+
     }
 
     public void GoHome()=> Current_page = new HomeViewModel(this);

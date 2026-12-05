@@ -24,7 +24,7 @@
     <SolidColorBrush x:Key="Orange">#EE8A3C</SolidColorBrush>
     <SolidColorBrush x:Key="OrangeHover">#F59E58</SolidColorBrush>
     <SolidColorBrush x:Key="OrangePressed">#D4722A</SolidColorBrush>
-
+    <SolidColorBrush x:Key="Green">#5FD0A3</SolidColorBrush>
     <!-- Navy surfaces -->
     <SolidColorBrush x:Key="Panel">#131D36</SolidColorBrush>
     <SolidColorBrush x:Key="Field">#18243F</SolidColorBrush>
@@ -73,6 +73,23 @@
       <Setter Property="FontSize" Value="13"/>
       <Setter Property="FontWeight" Value="Medium"/>
       <Setter Property="Margin" Value="2,0,0,6"/>
+    </Style>
+    <Style Selector="Border.alert">
+      <Setter Property="Background" Value="#15332D"/>
+      <Setter Property="BorderBrush" Value="#2B6B58"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="14,11"/>
+    </Style>
+    <Style Selector="Border.alert TextBlock">
+      <Setter Property="Foreground" Value="#5FD0A3"/>
+    </Style>
+    <Style Selector="Border.alert.error">
+      <Setter Property="Background" Value="#3A1D26"/>
+      <Setter Property="BorderBrush" Value="#7A2F33"/>
+    </Style>
+    <Style Selector="Border.alert.error TextBlock">
+      <Setter Property="Foreground" Value="#FF8A7A"/>
     </Style>
 
     <!-- Primary button -->
@@ -183,6 +200,18 @@
                   Margin="0,28,0,0"
                   Command="{Binding LoginnCommand}"/>
 
+          <!-- System message -->
+          <Border x:Name="SystemMessage"
+                  Classes="alert"
+                  Classes.error="{Binding IsError}"
+                  Margin="0,16,0,0"
+                  IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding Message}"
+                       TextWrapping="Wrap"
+                       FontSize="13"
+                       FontWeight="Medium"/>
+          </Border>
+
           <!-- Sign up -->
           <StackPanel Orientation="Horizontal"
                       HorizontalAlignment="Center"
@@ -194,13 +223,14 @@
                        VerticalAlignment="Center"/>
             <Button x:Name="SignUpButton"
                     Classes="link"
-                    Content="Sign up" Command="{Binding registerCommand}"/>
+                    Content="Sign up" Command="{Binding registaCommand}"/>
           </StackPanel>
 
         </StackPanel>
+        
       </Border>
+      
     </ScrollViewer>
-
     <!-- Footer -->
     <TextBlock Grid.Row="1"
                Text="made by mohamed-adhd"

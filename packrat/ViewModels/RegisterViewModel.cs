@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using System.Threading.Tasks;
 namespace packrat.ViewModels;
 using CommunityToolkit.Mvvm;
 
@@ -30,8 +31,23 @@ public partial  class RegisterViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    void Register()
+    async Task Register()
     {
-        
+        int x = await _main.client.register(Email, Password,FirstName, LastName);
+        if (x == 100)
+        {
+            Message = "check your inbox for verification !";
+        }
+        else if (x == 99)
+        {
+            IsError = true;
+            Message = "something went wrong , try again";
+        }
+        else if (x == 101)
+        {
+            IsError = true;
+            Message = "email already exists";
+
+        }
     }
 }

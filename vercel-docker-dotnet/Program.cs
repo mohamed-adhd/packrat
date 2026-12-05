@@ -20,7 +20,7 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
     cmd.Parameters.AddWithValue(body.email);
     var count = (long)(await cmd.ExecuteScalarAsync())!;
     if (count==0){
-        return Results.Ok(new { msg = "email" });
+        return Results.Ok(new { code=102});
     }
 
 
@@ -32,8 +32,8 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
 
     var county = (long)(await cmdo.ExecuteScalarAsync())!;
     return county > 0
-        ? Results.Ok(new { pass = true })
-        : Results.Ok(new{pass = false});
+        ? Results.Ok(new { code=100 })
+        : Results.Ok(new{code=99});
 });
 
 
@@ -44,7 +44,7 @@ app.MapPost("/register", async (RegisterRequest body, NpgsqlDataSource db) =>
     cmd.Parameters.AddWithValue(body.email);
     var count = (long)(await cmd.ExecuteScalarAsync())!;
     if (count!=0){
-        return Results.Ok(new { msg = "email" });
+        return Results.Ok(new { code=101});
     }
 
 
@@ -54,7 +54,7 @@ app.MapPost("/register", async (RegisterRequest body, NpgsqlDataSource db) =>
     cmdo.Parameters.AddWithValue(body.email);
     cmdo.Parameters.AddWithValue(body.password);
     var county = (long)(await cmdo.ExecuteScalarAsync())!;
-    return county!=null ? Results.Ok(new { pass = true }) : Results.Ok(new{pass = false});
+    return county!=null ? Results.Ok(new { code=100 }) : Results.Ok(new{code=99});
 });
 
 
