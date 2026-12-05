@@ -20,7 +20,7 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
     cmd.Parameters.AddWithValue(body.email);
     var count = (long)(await cmd.ExecuteScalarAsync())!;
     if (count==0){
-        Results.Ok(new { msg = email });
+        Results.Ok(new { msg = "email" });
     }
 
 
