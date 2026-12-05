@@ -33,7 +33,7 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
     var county = (long)(await cmdo.ExecuteScalarAsync())!;
     return county > 0
         ? Results.Ok(new { pass = true })
-        : Results.OK(new{pass = false});
+        : Results.Ok(new{pass = false});
 });
 
 
