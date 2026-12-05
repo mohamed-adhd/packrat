@@ -43,7 +43,7 @@ app.MapPost("/register", async (RegisterRequest body, NpgsqlDataSource db) =>
     await using var cmd = db.CreateCommand("SELECT COUNT(*) FROM users WHERE email = $1");
     cmd.Parameters.AddWithValue(body.email);
     var count = (long)(await cmd.ExecuteScalarAsync())!;
-    if (count==0){
+    if (count!=0){
         return Results.Ok(new { msg = "email" });
     }
 
