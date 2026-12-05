@@ -33,6 +33,16 @@ public partial  class RegisterViewModel : ViewModelBase
     [RelayCommand]
     async Task Register()
     {
+        if (string.IsNullOrWhiteSpace(Password) || string.IsNullOrWhiteSpace(ConfirmPassword) || string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(LastName) || string.IsNullOrWhiteSpace(FirstName)){
+            Message = "Please fill in all fields.";
+            IsError = true;
+            return;
+        }else if (!AcceptedTerms)
+        {
+            Message = "Please agree to the terms.";
+            IsError = true;
+            return;
+        }
         int x = await _main.client.register(Email, Password,FirstName, LastName);
         if (x == 100)
         {
