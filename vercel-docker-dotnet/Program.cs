@@ -33,7 +33,7 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
     var count = (long)(await cmd.ExecuteScalarAsync())!;
     return count > 0
         ? Results.Ok(new { pass = true })
-        : Results.Unauthorized();
+        : Results.OK(new{pass = false});
 });
 
 
