@@ -36,6 +36,8 @@ public partial class HistoryViewModel : ViewModelBase
     [RelayCommand]
     public void homeswitch()
     {
+            
         _main.GoHome();
     }
+    
 }
