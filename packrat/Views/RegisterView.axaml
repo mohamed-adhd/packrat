@@ -1,0 +1,370 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:packrat.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
+             x:Class="packrat.Views.RegisterView"
+             x:DataType="vm:RegisterViewModel">
+
+  <UserControl.Resources>
+    <!-- Accent -->
+    <SolidColorBrush x:Key="Orange">#EE8A3C</SolidColorBrush>
+    <SolidColorBrush x:Key="OrangeHover">#F59E58</SolidColorBrush>
+    <SolidColorBrush x:Key="OrangePressed">#D4722A</SolidColorBrush>
+    <SolidColorBrush x:Key="WarmRed">#E5503F</SolidColorBrush>
+    <SolidColorBrush x:Key="Green">#5FD0A3</SolidColorBrush>
+
+    <!-- Navy surfaces -->
+    <SolidColorBrush x:Key="Panel">#131D36</SolidColorBrush>
+    <SolidColorBrush x:Key="Field">#18243F</SolidColorBrush>
+    <SolidColorBrush x:Key="Line">#25355A</SolidColorBrush>
+    <SolidColorBrush x:Key="LineHover">#3A4D7A</SolidColorBrush>
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="TextMain">#EEF2FA</SolidColorBrush>
+    <SolidColorBrush x:Key="Muted">#8E9BBA</SolidColorBrush>
+    <SolidColorBrush x:Key="Ink">#0A1020</SolidColorBrush>
+
+    <!-- Checkbox theming (overrides Fluent's checkbox colors) -->
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked">#18243F</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver">#18243F</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPressed">#18243F</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked">#3A4D7A</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver">#EE8A3C</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed">#D4722A</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked">#EE8A3C</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver">#F59E58</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed">#D4722A</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked">#EE8A3C</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver">#F59E58</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed">#D4722A</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked">#0A1020</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver">#0A1020</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed">#0A1020</SolidColorBrush>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+
+    <!-- Text fields -->
+    <Style Selector="TextBox">
+      <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+      <Setter Property="CaretBrush" Value="{StaticResource Orange}"/>
+      <Setter Property="SelectionBrush" Value="#66EE8A3C"/>
+      <Setter Property="Padding" Value="14,12"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="BorderThickness" Value="1.5"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="MinHeight" Value="48"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="TextBox /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{StaticResource Field}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+    </Style>
+    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{StaticResource Field}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource LineHover}"/>
+    </Style>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{StaticResource Field}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Orange}"/>
+    </Style>
+    <Style Selector="TextBox /template/ TextBlock#PART_Watermark">
+      <Setter Property="Foreground" Value="#5C6A8C"/>
+    </Style>
+
+    <!-- Field labels -->
+    <Style Selector="TextBlock.label">
+      <Setter Property="Foreground" Value="#C5CEE3"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Margin" Value="2,0,0,6"/>
+    </Style>
+
+    <!-- Show / hide password (eye) -->
+    <Style Selector="ToggleButton.eye">
+      <Setter Property="Width" Value="34"/>
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+    </Style>
+    <Style Selector="ToggleButton.eye /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="ToggleButton.eye:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#202E50"/>
+    </Style>
+    <Style Selector="ToggleButton.eye:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="ToggleButton.eye:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#202E50"/>
+    </Style>
+    <Style Selector="ToggleButton.eye Path">
+      <Setter Property="Stroke" Value="{StaticResource Muted}"/>
+      <Setter Property="StrokeThickness" Value="1.7"/>
+      <Setter Property="StrokeLineCap" Value="Round"/>
+      <Setter Property="StrokeJoin" Value="Round"/>
+      <Setter Property="Width" Value="18"/>
+      <Setter Property="Height" Value="18"/>
+      <Setter Property="Stretch" Value="Uniform"/>
+    </Style>
+    <Style Selector="ToggleButton.eye:pointerover Path">
+      <Setter Property="Stroke" Value="{StaticResource TextMain}"/>
+    </Style>
+    <Style Selector="ToggleButton.eye:checked Path">
+      <Setter Property="Stroke" Value="{StaticResource Orange}"/>
+    </Style>
+    <!-- Open eye while hidden, crossed eye while revealed -->
+    <Style Selector="ToggleButton.eye Path.off">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="ToggleButton.eye:checked Path.on">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="ToggleButton.eye:checked Path.off">
+      <Setter Property="IsVisible" Value="True"/>
+    </Style>
+
+    <!-- Primary button -->
+    <Style Selector="Button.primary">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="MinHeight" Value="50"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Orange}"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.15"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource OrangeHover}"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource OrangePressed}"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    </Style>
+
+    <!-- Inline link button -->
+    <Style Selector="Button.link">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Margin" Value="0"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.link /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource Orange}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource OrangeHover}"/>
+      <Setter Property="TextBlock.TextDecorations" Value="Underline"/>
+    </Style>
+    <Style Selector="Button.link:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource OrangePressed}"/>
+    </Style>
+
+    <!-- System message alert: green by default, red when .error -->
+    <Style Selector="Border.alert">
+      <Setter Property="Background" Value="#15332D"/>
+      <Setter Property="BorderBrush" Value="#2B6B58"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="14,11"/>
+    </Style>
+    <Style Selector="Border.alert TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Green}"/>
+    </Style>
+    <Style Selector="Border.alert.error">
+      <Setter Property="Background" Value="#3A1D26"/>
+      <Setter Property="BorderBrush" Value="#7A2F33"/>
+    </Style>
+    <Style Selector="Border.alert.error TextBlock">
+      <Setter Property="Foreground" Value="#FF8A7A"/>
+    </Style>
+
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="*,Auto">
+    <Grid.Background>
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#101A33" Offset="0"/>
+        <GradientStop Color="#0A1020" Offset="1"/>
+      </LinearGradientBrush>
+    </Grid.Background>
+
+    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+      <Border Margin="28,28,28,12"
+              MaxWidth="480"
+              VerticalAlignment="Center"
+              Background="{StaticResource Panel}"
+              BorderBrush="{StaticResource Line}"
+              BorderThickness="1"
+              CornerRadius="18"
+              BoxShadow="0 24 60 0 #66000000">
+
+        <StackPanel Margin="34,32,34,30" Spacing="0">
+
+          <!-- Accent mark -->
+          <Border Width="36" Height="4"
+                  CornerRadius="2"
+                  HorizontalAlignment="Left"
+                  Background="{StaticResource Orange}"
+                  Margin="0,0,0,16"/>
+
+          <TextBlock Text="Create account"
+                     Foreground="{StaticResource TextMain}"
+                     FontSize="28"
+                     FontWeight="Bold"/>
+          <TextBlock Text="Sign up to start packing."
+                     Foreground="{StaticResource Muted}"
+                     FontSize="14"
+                     Margin="0,6,0,22"/>
+
+          <!-- First / Last name -->
+          <Grid ColumnDefinitions="*,*">
+            <StackPanel Grid.Column="0" Margin="0,0,7,0">
+              <TextBlock Classes="label" Text="First name"/>
+              <TextBox x:Name="FirstNameBox"
+                       Watermark="Mohamed"
+                       Text="{Binding FirstName}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="7,0,0,0">
+              <TextBlock Classes="label" Text="Last name"/>
+              <TextBox x:Name="LastNameBox"
+                       Watermark="Ali"
+                       Text="{Binding LastName}"/>
+            </StackPanel>
+          </Grid>
+
+          <!-- Email -->
+          <TextBlock Classes="label" Text="Email" Margin="2,16,0,6"/>
+          <TextBox x:Name="EmailBox"
+                   Watermark="you@example.com"
+                   Text="{Binding Email}"/>
+
+          <!-- Password -->
+          <TextBlock Classes="label" Text="Password" Margin="2,16,0,6"/>
+          <TextBox x:Name="PasswordBox"
+                   PasswordChar="●"
+                   RevealPassword="{Binding #PasswordToggle.IsChecked}"
+                   Watermark="Create a password"
+                   Text="{Binding Password}">
+            <TextBox.InnerRightContent>
+              <ToggleButton x:Name="PasswordToggle" Classes="eye">
+                <Grid>
+                  <Path Classes="on"
+                        Data="M2,12 C5,6.5 8.5,4.5 12,4.5 C15.5,4.5 19,6.5 22,12 C19,17.5 15.5,19.5 12,19.5 C8.5,19.5 5,17.5 2,12 Z M12,9 A3,3 0 1 0 12,15 A3,3 0 1 0 12,9"/>
+                  <Path Classes="off"
+                        Data="M2,12 C5,6.5 8.5,4.5 12,4.5 C15.5,4.5 19,6.5 22,12 C19,17.5 15.5,19.5 12,19.5 C8.5,19.5 5,17.5 2,12 Z M12,9 A3,3 0 1 0 12,15 A3,3 0 1 0 12,9 M3.5,3.5 L20.5,20.5"/>
+                </Grid>
+              </ToggleButton>
+            </TextBox.InnerRightContent>
+          </TextBox>
+
+          <!-- Confirm password -->
+          <TextBlock Classes="label" Text="Confirm password" Margin="2,16,0,6"/>
+          <TextBox x:Name="ConfirmPasswordBox"
+                   PasswordChar="●"
+                   RevealPassword="{Binding #ConfirmToggle.IsChecked}"
+                   Watermark="Repeat your password"
+                   Text="{Binding ConfirmPassword}">
+            <TextBox.InnerRightContent>
+              <ToggleButton x:Name="ConfirmToggle" Classes="eye">
+                <Grid>
+                  <Path Classes="on"
+                        Data="M2,12 C5,6.5 8.5,4.5 12,4.5 C15.5,4.5 19,6.5 22,12 C19,17.5 15.5,19.5 12,19.5 C8.5,19.5 5,17.5 2,12 Z M12,9 A3,3 0 1 0 12,15 A3,3 0 1 0 12,9"/>
+                  <Path Classes="off"
+                        Data="M2,12 C5,6.5 8.5,4.5 12,4.5 C15.5,4.5 19,6.5 22,12 C19,17.5 15.5,19.5 12,19.5 C8.5,19.5 5,17.5 2,12 Z M12,9 A3,3 0 1 0 12,15 A3,3 0 1 0 12,9 M3.5,3.5 L20.5,20.5"/>
+                </Grid>
+              </ToggleButton>
+            </TextBox.InnerRightContent>
+          </TextBox>
+
+          <!-- Terms -->
+          <CheckBox x:Name="TermsCheckBox"
+                    IsChecked="{Binding AcceptedTerms}"
+                    Margin="0,20,0,0">
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{StaticResource Muted}"
+                       FontSize="13"
+                       VerticalAlignment="Center">
+              <Run Text="I accept the "/>
+              <Run Text="Privacy Policy" Foreground="{StaticResource Orange}" FontWeight="SemiBold"/>
+              <Run Text=" and "/>
+              <Run Text="Terms of Service" Foreground="{StaticResource Orange}" FontWeight="SemiBold"/>
+            </TextBlock>
+          </CheckBox>
+
+          <!-- Register -->
+          <Button x:Name="RegisterButton"
+                  Classes="primary"
+                  Content="Register"
+                  Margin="0,22,0,0"
+                  Command="{Binding RegisterCommand}"/>
+
+          <!-- System message -->
+          <Border x:Name="SystemMessage"
+                  Classes="alert"
+                  Classes.error="{Binding IsError}"
+                  Margin="0,16,0,0"
+                  IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding Message}"
+                       TextWrapping="Wrap"
+                       FontSize="13"
+                       FontWeight="Medium"/>
+          </Border>
+
+          <!-- Back to login -->
+          <StackPanel Orientation="Horizontal"
+                      HorizontalAlignment="Center"
+                      Spacing="6"
+                      Margin="0,20,0,0">
+            <TextBlock Text="Already have an account?"
+                       Foreground="{StaticResource Muted}"
+                       FontSize="14"
+                       VerticalAlignment="Center"/>
+            <Button x:Name="LoginLinkButton"
+                    Classes="link"
+                    Content="Log in"
+                    Command="{Binding GoToLoginCommand}"/>
+          </StackPanel>
+
+        </StackPanel>
+      </Border>
+    </ScrollViewer>
+
+    <!-- Footer -->
+    <TextBlock Grid.Row="1"
+               Text="made by mohamed-adhd"
+               Foreground="{StaticResource Muted}"
+               Opacity="0.8"
+               FontSize="12"
+               HorizontalAlignment="Center"
+               Margin="0,0,0,16"/>
+
+  </Grid>
+</UserControl>
