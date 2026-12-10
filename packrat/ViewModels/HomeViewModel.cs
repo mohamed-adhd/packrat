@@ -25,6 +25,12 @@ public partial class HomeViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    void switchpack()
+    {
+        _main.GoPack();
+    }
+
+    [RelayCommand]
     void logout()
     {
         _main.Logout();

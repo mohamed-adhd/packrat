@@ -1,6 +1,11 @@
+using Avalonia.Controls;
+
 namespace packrat.Views;
 
-public class PackView_axaml
+public partial class PackView : Window
 {
-    
+    public PackView()
+    {
+        InitializeComponent();
+    }
 }
