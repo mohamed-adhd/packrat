@@ -14,5 +14,20 @@ public partial class PackViewModel : ViewModelBase
     {
         _main.GoHome();
     }
+    [RelayCommand]
+    public void switchistory()
+    {
+        _main.GoHistory();
+    }
+    [RelayCommand]
+    public void switchstatus()
+    {
+        _main.GoStatus();
+    }
+    [RelayCommand]
+    public void logout()
+    {
+        _main.Logout();
+    }
 
 }

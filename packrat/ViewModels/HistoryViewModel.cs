@@ -40,4 +40,5 @@ public partial class HistoryViewModel : ViewModelBase
         _main.GoHome();
     }
     
+    
 }
