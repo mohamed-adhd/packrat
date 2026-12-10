@@ -16,7 +16,7 @@ public partial class PackViewModel : ViewModelBase
     public PackViewModel(MainWindowViewModel m)
     {
         _main =m;
-        Algorithms = [""]
+        Algorithms = ["RLE", "LZ77", "Huffman", "lossy quantizer"];
     }
     [RelayCommand]
     public void homeswitch()
