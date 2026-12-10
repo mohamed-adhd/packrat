@@ -1,0 +1,465 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:packrat.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
+             x:Class="packrat.Views.PackView"
+             x:DataType="vm:PackViewModel">
+
+  <UserControl.Resources>
+    <!-- Accent -->
+    <SolidColorBrush x:Key="Orange">#EE8A3C</SolidColorBrush>
+    <SolidColorBrush x:Key="OrangeHover">#F59E58</SolidColorBrush>
+    <SolidColorBrush x:Key="OrangePressed">#D4722A</SolidColorBrush>
+    <SolidColorBrush x:Key="WarmRed">#E5503F</SolidColorBrush>
+
+    <!-- Navy surfaces -->
+    <SolidColorBrush x:Key="Sidebar">#0C1428</SolidColorBrush>
+    <SolidColorBrush x:Key="Panel">#131D36</SolidColorBrush>
+    <SolidColorBrush x:Key="Field">#18243F</SolidColorBrush>
+    <SolidColorBrush x:Key="Line">#25355A</SolidColorBrush>
+    <SolidColorBrush x:Key="LineHover">#3A4D7A</SolidColorBrush>
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="TextMain">#EEF2FA</SolidColorBrush>
+    <SolidColorBrush x:Key="Muted">#8E9BBA</SolidColorBrush>
+    <SolidColorBrush x:Key="Ink">#0A1020</SolidColorBrush>
+
+    <!-- ComboBox theming (overrides Fluent's combobox colors) -->
+    <SolidColorBrush x:Key="ComboBoxBackground">#18243F</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver">#18243F</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxBackgroundPressed">#18243F</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxBackgroundFocused">#18243F</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused">#18243F</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxBackgroundDisabled">#18243F</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxBorderBrush">#25355A</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver">#3A4D7A</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPressed">#EE8A3C</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxBorderBrushFocused">#EE8A3C</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxBorderBrushFocusedPressed">#EE8A3C</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxForeground">#EEF2FA</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxForegroundFocused">#EEF2FA</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxForegroundFocusedPressed">#EEF2FA</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground">#8E9BBA</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground">#131D36</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush">#25355A</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxItemBackground">Transparent</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver">#16213D</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundPressed">#1B2848</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected">#1E2B4B</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver">#1E2B4B</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed">#1E2B4B</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxItemForeground">#EEF2FA</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxItemForegroundPointerOver">#EEF2FA</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxItemForegroundPressed">#EEF2FA</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxItemForegroundSelected">#EE8A3C</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPointerOver">#EE8A3C</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPressed">#EE8A3C</SolidColorBrush>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+
+    <!-- Sidebar nav buttons -->
+    <Style Selector="Button.nav">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Padding" Value="16,0"/>
+      <Setter Property="MinHeight" Value="46"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.nav /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="Button.nav Path">
+      <Setter Property="Stroke" Value="{StaticResource Muted}"/>
+      <Setter Property="StrokeThickness" Value="1.8"/>
+      <Setter Property="StrokeLineCap" Value="Round"/>
+      <Setter Property="StrokeJoin" Value="Round"/>
+    </Style>
+
+    <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#16213D"/>
+      <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+    </Style>
+    <Style Selector="Button.nav:pointerover Path">
+      <Setter Property="Stroke" Value="{StaticResource TextMain}"/>
+    </Style>
+
+    <Style Selector="Button.nav:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1B2848"/>
+    </Style>
+
+    <Style Selector="Button.nav.active /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1E2B4B"/>
+      <Setter Property="Foreground" Value="{StaticResource Orange}"/>
+    </Style>
+    <Style Selector="Button.nav.active Path">
+      <Setter Property="Stroke" Value="{StaticResource Orange}"/>
+    </Style>
+
+    <Style Selector="Button.nav.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#2A1B2C"/>
+      <Setter Property="Foreground" Value="{StaticResource WarmRed}"/>
+    </Style>
+    <Style Selector="Button.nav.danger:pointerover Path">
+      <Setter Property="Stroke" Value="{StaticResource WarmRed}"/>
+    </Style>
+
+    <!-- Round icon button (settings) -->
+    <Style Selector="Button.iconbtn">
+      <Setter Property="Width" Value="42"/>
+      <Setter Property="Height" Value="42"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="CornerRadius" Value="21"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.iconbtn /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Panel}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="Button.iconbtn Path">
+      <Setter Property="Stroke" Value="{StaticResource Muted}"/>
+      <Setter Property="StrokeThickness" Value="1.7"/>
+      <Setter Property="StrokeLineCap" Value="Round"/>
+      <Setter Property="StrokeJoin" Value="Round"/>
+    </Style>
+    <Style Selector="Button.iconbtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Field}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Orange}"/>
+    </Style>
+    <Style Selector="Button.iconbtn:pointerover Path">
+      <Setter Property="Stroke" Value="{StaticResource Orange}"/>
+    </Style>
+
+    <!-- Primary button -->
+    <Style Selector="Button.primary">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="MinHeight" Value="54"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Orange}"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.15"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource OrangeHover}"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource OrangePressed}"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    </Style>
+
+    <!-- Browse button (sits next to a text field) -->
+    <Style Selector="Button.browse">
+      <Setter Property="MinHeight" Value="48"/>
+      <Setter Property="Padding" Value="18,0"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.browse /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Field}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+      <Setter Property="BorderThickness" Value="1.5"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.15"/>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.15"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.browse Path">
+      <Setter Property="Stroke" Value="{StaticResource Orange}"/>
+      <Setter Property="StrokeThickness" Value="1.7"/>
+      <Setter Property="StrokeLineCap" Value="Round"/>
+      <Setter Property="StrokeJoin" Value="Round"/>
+    </Style>
+    <Style Selector="Button.browse:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Field}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Orange}"/>
+    </Style>
+    <Style Selector="Button.browse:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1E2B4B"/>
+      <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource OrangePressed}"/>
+    </Style>
+
+    <!-- Text fields -->
+    <Style Selector="TextBox">
+      <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+      <Setter Property="CaretBrush" Value="{StaticResource Orange}"/>
+      <Setter Property="SelectionBrush" Value="#66EE8A3C"/>
+      <Setter Property="Padding" Value="14,12"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="BorderThickness" Value="1.5"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="MinHeight" Value="48"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="TextBox /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{StaticResource Field}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+    </Style>
+    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{StaticResource Field}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource LineHover}"/>
+    </Style>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{StaticResource Field}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Orange}"/>
+    </Style>
+    <Style Selector="TextBox /template/ TextBlock#PART_Watermark">
+      <Setter Property="Foreground" Value="#5C6A8C"/>
+    </Style>
+
+    <!-- Combo box -->
+    <Style Selector="ComboBox">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="MinHeight" Value="48"/>
+      <Setter Property="Padding" Value="14,0"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="BorderThickness" Value="1.5"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="ComboBoxItem">
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Padding" Value="14,10"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Margin" Value="4,2"/>
+    </Style>
+
+    <!-- Field labels -->
+    <Style Selector="TextBlock.label">
+      <Setter Property="Foreground" Value="#C5CEE3"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Margin" Value="2,0,0,6"/>
+    </Style>
+    <Style Selector="TextBlock.hint">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Margin" Value="2,6,0,0"/>
+    </Style>
+
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="240,*">
+    <Grid.Background>
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#101A33" Offset="0"/>
+        <GradientStop Color="#0A1020" Offset="1"/>
+      </LinearGradientBrush>
+    </Grid.Background>
+
+    <!-- ============ SIDEBAR ============ -->
+    <Border Grid.Column="0"
+            Background="{StaticResource Sidebar}"
+            BorderBrush="#1B2947"
+            BorderThickness="0,0,1,0">
+
+      <Grid RowDefinitions="Auto,*,Auto" Margin="16,24,16,20">
+
+        <!-- Brand -->
+        <StackPanel Grid.Row="0" Margin="10,0,0,32" Spacing="8">
+          <TextBlock Text="packrat"
+                     Foreground="{StaticResource TextMain}"
+                     FontSize="22"
+                     FontWeight="Bold"/>
+          <Border Width="28" Height="3" CornerRadius="2"
+                  HorizontalAlignment="Left"
+                  Background="{StaticResource Orange}"/>
+        </StackPanel>
+
+        <!-- Nav -->
+        <StackPanel Grid.Row="1" Spacing="6">
+
+          <!-- Pack is opened from Home, so Home stays highlighted -->
+          <Button x:Name="HomeNavButton" Classes="nav active" Command="{Binding homeswitchCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="14">
+              <Path Width="18" Height="18" Stretch="Uniform"
+                    Data="M3,11 L12,3 L21,11 M5,10 V20 H10 V14 H14 V20 H19 V10"/>
+              <TextBlock Text="Home" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="HistoryNavButton" Classes="nav" Command="{Binding switchistoryCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="14">
+              <Path Width="18" Height="18" Stretch="Uniform"
+                    Data="M12,3 A9,9 0 1 0 12,21 A9,9 0 1 0 12,3 M12,7 V12 L15.5,14"/>
+              <TextBlock Text="History" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="StatusNavButton" Classes="nav" Command="{Binding switchstatusCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="14">
+              <Path Width="18" Height="18" Stretch="Uniform"
+                    Data="M3,12 H7 L10,5 L14,19 L17,12 H21"/>
+              <TextBlock Text="Status" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+        </StackPanel>
+
+        <!-- Logout -->
+        <Button x:Name="LogoutButton" Grid.Row="2" Classes="nav danger" Command="{Binding logoutCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <Path Width="18" Height="18" Stretch="Uniform"
+                  Data="M9,4 H5 V20 H9 M15,8 L19,12 L15,16 M19,12 H9"/>
+            <TextBlock Text="Logout" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+
+      </Grid>
+    </Border>
+
+    <!-- ============ MAIN AREA ============ -->
+    <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="40,22,40,32">
+
+      <!-- Title + user -->
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,26">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="4">
+          <TextBlock Text="Pack"
+                     Foreground="{StaticResource TextMain}"
+                     FontSize="30"
+                     FontWeight="Bold"/>
+          <TextBlock Text="Choose what to compress and where to save it."
+                     Foreground="{StaticResource Muted}"
+                     FontSize="14"/>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16"
+                    VerticalAlignment="Top">
+          <TextBlock x:Name="UsernameText"
+                     Text="mohamed"
+                     Foreground="{StaticResource TextMain}"
+                     FontSize="15"
+                     FontWeight="Medium"
+                     VerticalAlignment="Center"/>
+          <Button x:Name="SettingsButton" Classes="iconbtn">
+            <Path Width="20" Height="20" Stretch="Uniform"
+                  Data="M12,9 A3,3 0 1 0 12,15 A3,3 0 1 0 12,9
+                        M12,5.5 A6.5,6.5 0 1 0 12,18.5 A6.5,6.5 0 1 0 12,5.5
+                        M12,3 V5.5 M12,18.5 V21 M3,12 H5.5 M18.5,12 H21
+                        M16.6,7.4 L18.4,5.6 M7.4,7.4 L5.6,5.6
+                        M16.6,16.6 L18.4,18.4 M7.4,16.6 L5.6,18.4"/>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- Form -->
+      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <Border MaxWidth="720"
+                VerticalAlignment="Top"
+                Margin="0,0,0,4"
+                Background="{StaticResource Panel}"
+                BorderBrush="{StaticResource Line}"
+                BorderThickness="1"
+                CornerRadius="18"
+                BoxShadow="0 20 50 0 #55000000">
+
+          <StackPanel Margin="34,32,34,32" Spacing="0">
+
+            <!-- Accent mark -->
+            <Border Width="36" Height="4"
+                    CornerRadius="2"
+                    HorizontalAlignment="Left"
+                    Background="{StaticResource Orange}"
+                    Margin="0,0,0,24"/>
+
+            <!-- Source file -->
+            <TextBlock Classes="label" Text="File or folder to pack"/>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox x:Name="SourceBox"
+                       Grid.Column="0"
+                       Watermark="Select a file to compress"
+                       Text="{Binding SourcePath}"/>
+              <Button x:Name="BrowseFileButton"
+                      Grid.Column="1"
+                      Classes="browse"
+                      Margin="10,0,0,0"
+                      Command="{Binding BrowseFileCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="9">
+                  <Path Width="16" Height="16" Stretch="Uniform"
+                        Data="M6,3 H14 L19,8 V21 H6 Z M14,3 V8 H19"/>
+                  <TextBlock Text="Browse" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Button>
+            </Grid>
+
+            <!-- Algorithm -->
+            <TextBlock Classes="label" Text="Compression algorithm" Margin="2,22,0,6"/>
+            <ComboBox x:Name="AlgorithmBox"
+                      ItemsSource="{Binding Algorithms}"
+                      SelectedItem="{Binding SelectedAlgorithm}"
+                      PlaceholderText="Choose an algorithm"
+                      PlaceholderForeground="#5C6A8C"/>
+
+            <!-- Output folder -->
+            <TextBlock Classes="label" Text="Output folder" Margin="2,22,0,6"/>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox x:Name="OutputFolderBox"
+                       Grid.Column="0"
+                       Watermark="Where should the archive be saved?"
+                       Text="{Binding OutputFolder}"/>
+              <Button x:Name="BrowseFolderButton"
+                      Grid.Column="1"
+                      Classes="browse"
+                      Margin="10,0,0,0"
+                      Command="{Binding BrowseFolderCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="9">
+                  <Path Width="16" Height="16" Stretch="Uniform"
+                        Data="M3,6 H10 L12,8.5 H21 V19 H3 Z"/>
+                  <TextBlock Text="Browse" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Button>
+            </Grid>
+
+            <!-- Output file name -->
+            <TextBlock Classes="label" Text="Output file name" Margin="2,22,0,6"/>
+            <TextBox x:Name="OutputNameBox"
+                     Watermark="my-archive"
+                     Text="{Binding OutputFileName}"/>
+
+            <!-- Pack -->
+            <Button x:Name="PackButton"
+                    Classes="primary"
+                    Content="Pack it"
+                    Margin="0,30,0,0"
+                    Command="{Binding PackCommand}"/>
+
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+
+    </Grid>
+  </Grid>
+</UserControl>
