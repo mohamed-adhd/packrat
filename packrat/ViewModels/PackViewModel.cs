@@ -2,6 +2,8 @@ namespace packrat.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.Generic;
+using Avalonia.Platform.Storage;
+using Avalonia.Controls;
 public partial class PackViewModel : ViewModelBase
 {
     [ObservableProperty] private MainWindowViewModel _main;
@@ -40,9 +42,15 @@ public partial class PackViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    void BrowseFile()
+    async void BrowseFile()
     {
-        
+        var topLevel = TopLevel.GetTopLevel();
+        if (topLevel is null) return;
+        var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Choose a file",
+            AllowMultiple = false
+        });
     }
 
     [RelayCommand]
