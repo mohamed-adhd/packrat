@@ -62,14 +62,14 @@ public returnnsend(string gmail, NpgsqlDataSource db){
     string nnn = Convert.ToHexString(hash).ToLowerInvariant();
     await using var cmdo = db.CreateCommand("INSERT INTO tokens (hash,email,created_at,used) VALUES($1,$2,CURRENT_TIMESTAMP,False) RETURNING *;");
 
-    var fromAddress = "midouamdouni4@gmail.com";
+    var fromAddress = "oscuolaa@gmail.com";
     var appPassword = Environment.GetEnvironmentVariable("GMAIL_API"); 
     using var client = new SmtpClient("smtp.gmail.com",587){
         EnableSsl = true,                
         DeliveryMethod = SmtpDeliveryMethod.Network,
         UseDefaultCredentials = false,        
         Credentials = new NetworkCredential(fromAddress, appPassword)
-    }
+    };
     using var message = new MailMessage
     {
         From = new MailAddress(fromAddress, "Packrat"),
