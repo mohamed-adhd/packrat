@@ -5,8 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 
 
-
-
+using System.Net;
 
 
 
@@ -50,7 +49,7 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
         : Results.Ok(new{code=99});
 });
 
-returnnsend(string gmail, NpgsqlDataSource db){
+static async Task returnnsend(NpgsqlDataSource db,string email){
 
     byte[] bytes = RandomNumberGenerator.GetBytes(32);
     string token = Convert.ToBase64String(bytes)
@@ -61,6 +60,8 @@ returnnsend(string gmail, NpgsqlDataSource db){
     byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(token));
     string nnn = Convert.ToHexString(hash).ToLowerInvariant();
     await using var cmdo = db.CreateCommand("INSERT INTO tokens (hash,email,created_at,used) VALUES($1,$2,CURRENT_TIMESTAMP,False) RETURNING *;");
+    cmdo.Parameters.AddWithValue(nnn);
+    cmdo.Parameters.AddWithValue(email);
 
     var fromAddress = "oscuolaa@gmail.com";
     var appPassword = Environment.GetEnvironmentVariable("GMAIL_API"); 
@@ -70,14 +71,15 @@ returnnsend(string gmail, NpgsqlDataSource db){
         UseDefaultCredentials = false,        
         Credentials = new NetworkCredential(fromAddress, appPassword)
     };
+        string link = "https://packrat-git-main-midouamdouni4-7219s-projects.vercel.app/email-verified?token=" + token;
     using var message = new MailMessage
     {
         From = new MailAddress(fromAddress, "Packrat"),
         Subject = "account verification",
-        Body = "link to verify account : packrat-git-main-midouamdouni4-7219s-projects.vercel.app/email-verified?token="+nnn,
+        Body = $"<p>Click to verify your account: <a href=\"{link}\">Verify account</a></p>",
         IsBodyHtml = true
     };
-    message.To.Add(gmail);
+    message.To.Add(email);
     try
     {
         await client.SendMailAsync(message);
@@ -105,7 +107,12 @@ app.MapPost("/register", async (RegisterRequest body, NpgsqlDataSource db) =>
     cmdo.Parameters.AddWithValue(body.email);
     cmdo.Parameters.AddWithValue(body.password);
     var county = (long)(await cmdo.ExecuteScalarAsync())!;
-    return county!=null ? returnnsend(body.email) : Results.Ok(new{code=99});
+    if  (county!=null){
+        await  returnnsend(db,body.email);
+        return Results.Ok(new{code=100});
+    }else{
+        return  Results.Ok(new{code=99});
+    }
 });
 
 
