@@ -50,7 +50,7 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
         : Results.Ok(new{code=99});
 });
 
-public returnnsend(string gmail, NpgsqlDataSource db){
+returnnsend(string gmail, NpgsqlDataSource db){
 
     byte[] bytes = RandomNumberGenerator.GetBytes(32);
     string token = Convert.ToBase64String(bytes)
@@ -74,7 +74,7 @@ public returnnsend(string gmail, NpgsqlDataSource db){
     {
         From = new MailAddress(fromAddress, "Packrat"),
         Subject = "account verification",
-        Body = "link to verify account : packrat-git-main-midouamdouni4-7219s-projects.vercel.app/confirm?token="+nnn,
+        Body = "link to verify account : packrat-git-main-midouamdouni4-7219s-projects.vercel.app/email-verified?token="+nnn,
         IsBodyHtml = true
     };
     message.To.Add(gmail);
