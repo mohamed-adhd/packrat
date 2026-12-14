@@ -1,6 +1,8 @@
 using Npgsql;
 using System.Net.Http.Headers;
 using System.Net.Mail;
+using System.Security.Cryptography;
+using System.Text;
 
 
 
@@ -48,7 +50,18 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
         : Results.Ok(new{code=99});
 });
 
-public returnnsend(string gmail){
+public returnnsend(string gmail, NpgsqlDataSource db){
+
+    byte[] bytes = RandomNumberGenerator.GetBytes(32);
+    string token = Convert.ToBase64String(bytes)
+        .Replace('+', '-')
+        .Replace('/', '_')
+        .TrimEnd('=');
+
+    byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+    string nnn = Convert.ToHexString(hash).ToLowerInvariant();
+    await using var cmdo = db.CreateCommand("INSERT INTO tokens (hash,email,created_at,used) VALUES($1,$2,CURRENT_TIMESTAMP,False) RETURNING *;");
+
     var fromAddress = "midouamdouni4@gmail.com";
     var appPassword = Environment.GetEnvironmentVariable("GMAIL_API"); 
     using var client = new SmtpClient("smtp.gmail.com",587){
@@ -61,7 +74,7 @@ public returnnsend(string gmail){
     {
         From = new MailAddress(fromAddress, "Packrat"),
         Subject = "account verification",
-        Body = "link to verify account : packrat-git-main-midouamdouni4-7219s-projects.vercel.app/confirm?token={to}",
+        Body = "link to verify account : packrat-git-main-midouamdouni4-7219s-projects.vercel.app/confirm?token="+nnn,
         IsBodyHtml = true
     };
     message.To.Add(gmail);
