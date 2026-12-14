@@ -90,7 +90,10 @@ static async Task returnnsend(NpgsqlDataSource db,string email){
         Console.WriteLine($"Failed: {ex.StatusCode} - {ex.Message}");
     }   
 }
+app.UseStaticFiles();
 
+app.MapGet("/email-verified", () =>
+    Results.File(Path.Combine(app.Environment.WebRootPath, "email-verified.html"), "text/html"));
 app.MapPost("/register", async (RegisterRequest body, NpgsqlDataSource db) =>
 {
     await using var cmd = db.CreateCommand("SELECT COUNT(*) FROM users WHERE email = $1");
