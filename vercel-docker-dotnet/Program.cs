@@ -1,4 +1,16 @@
 using Npgsql;
+using System.Net.Http.Headers;
+using System.Net.Mail;
+
+
+
+
+
+
+
+
+
+
 var builder = WebApplication.CreateSlimBuilder(args);
 
 
@@ -36,7 +48,33 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
         : Results.Ok(new{code=99});
 });
 
-
+public returnnsend(string gmail){
+    var fromAddress = "midouamdouni4@gmail.com";
+    var appPassword = Environment.GetEnvironmentVariable("GMAIL_API"); 
+    using var client = new SmtpClient("smtp.gmail.com",587){
+        EnableSsl = true,                
+        DeliveryMethod = SmtpDeliveryMethod.Network,
+        UseDefaultCredentials = false,        
+        Credentials = new NetworkCredential(fromAddress, appPassword)
+    }
+    using var message = new MailMessage
+    {
+        From = new MailAddress(fromAddress, "Packrat"),
+        Subject = "account verification",
+        Body = "link to verify account : packrat-git-main-midouamdouni4-7219s-projects.vercel.app/confirm?token={to}",
+        IsBodyHtml = true
+    };
+    message.To.Add(gmail);
+    try
+    {
+        await client.SendMailAsync(message);
+        Console.WriteLine("Sent!");
+    }
+    catch (SmtpException ex)
+    {
+        Console.WriteLine($"Failed: {ex.StatusCode} - {ex.Message}");
+    }   
+}
 
 app.MapPost("/register", async (RegisterRequest body, NpgsqlDataSource db) =>
 {
@@ -54,7 +92,7 @@ app.MapPost("/register", async (RegisterRequest body, NpgsqlDataSource db) =>
     cmdo.Parameters.AddWithValue(body.email);
     cmdo.Parameters.AddWithValue(body.password);
     var county = (long)(await cmdo.ExecuteScalarAsync())!;
-    return county!=null ? Results.Ok(new { code=100 }) : Results.Ok(new{code=99});
+    return county!=null ? returnnsend(body.email) : Results.Ok(new{code=99});
 });
 
 
