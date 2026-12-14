@@ -93,7 +93,15 @@ static async Task returnnsend(NpgsqlDataSource db,string email){
 app.UseStaticFiles();
 
 app.MapGet("/email-verified", () =>
-    Results.File(Path.Combine(app.Environment.WebRootPath, "email-verified.html"), "text/html"));
+{
+    var path = Path.Combine(AppContext.BaseDirectory, "wwwroot", "email-verified.html");
+    return File.Exists(path)
+        ? Results.File(path, "text/html")
+        : Results.NotFound($"Not found: {path}");
+});
+
+
+
 app.MapPost("/register", async (RegisterRequest body, NpgsqlDataSource db) =>
 {
     await using var cmd = db.CreateCommand("SELECT COUNT(*) FROM users WHERE email = $1");
