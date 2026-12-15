@@ -62,6 +62,7 @@ static async Task returnnsend(NpgsqlDataSource db,string email){
     await using var cmdo = db.CreateCommand("INSERT INTO tokens (hash,email,created_at,used) VALUES($1,$2,CURRENT_TIMESTAMP,False) RETURNING *;");
     cmdo.Parameters.AddWithValue(nnn);
     cmdo.Parameters.AddWithValue(email);
+    await cmdo.ExecuteNonQueryAsync(); 
 
     var fromAddress = "oscuolaa@gmail.com";
     var appPassword = Environment.GetEnvironmentVariable("GMAIL_API"); 
@@ -117,13 +118,13 @@ app.MapPost("/register", async (RegisterRequest body, NpgsqlDataSource db) =>
     cmdo.Parameters.AddWithValue(body.aftername);
     cmdo.Parameters.AddWithValue(body.email);
     cmdo.Parameters.AddWithValue(body.password);
-    var county = (long)(await cmdo.ExecuteScalarAsync())!;
-    if  (county!=null){
-        await  returnnsend(db,body.email);
-        return Results.Ok(new{code=100});
-    }else{
-        return  Results.Ok(new{code=99});
+    var rows = await cmdo.ExecuteNonQueryAsync();   
+    if (rows == 1)
+    {
+        await returnnsend(db, body.email);
+        return Results.Ok(new { code = 100 });
     }
+    return Results.Ok(new { code = 99 });
 });
 
 
