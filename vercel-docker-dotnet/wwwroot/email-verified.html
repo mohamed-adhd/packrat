@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Email verified · packrat</title>
+<title>Verify email · packrat</title>
 <style>
   /* Palette taken from the packrat app (MainWindow.axaml resources) */
   :root {
@@ -15,13 +15,16 @@
     --green:       #5FD0A3;
     --green-bg:    #15332D;
     --green-line:  #2B6B58;
+    --red:         #FF8A7A;
+    --red-bg:      #3A1D26;
+    --red-line:    #7A2F33;
+    --amber-bg:    #3A2A1C;
+    --amber-line:  #7A5530;
     --text:        #EEF2FA;
     --muted:       #8E9BBA;
-    --ink:         #0A1020;
   }
 
   * { box-sizing: border-box; margin: 0; }
-
   html, body { height: 100%; }
 
   body {
@@ -51,54 +54,62 @@
     padding: 36px 34px 38px;
   }
 
-  .brand {
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-  }
+  .brand { font-size: 22px; font-weight: 700; letter-spacing: 0.2px; }
 
   .accent {
-    width: 36px;
-    height: 4px;
-    border-radius: 2px;
+    width: 36px; height: 4px; border-radius: 2px;
     background: var(--orange);
     margin-top: 8px;
   }
 
+  /* ---------- status badge ---------- */
   .badge {
-    width: 72px;
-    height: 72px;
+    width: 72px; height: 72px;
     border-radius: 50%;
-    background: var(--green-bg);
-    border: 1px solid var(--green-line);
-    display: grid;
-    place-items: center;
+    display: grid; place-items: center;
     margin: 34px 0 22px;
+    border: 1px solid transparent;
   }
-
   .badge svg {
-    width: 34px;
-    height: 34px;
-    fill: none;
-    stroke: var(--green);
-    stroke-width: 2.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    width: 34px; height: 34px;
+    fill: none; stroke-width: 2.6;
+    stroke-linecap: round; stroke-linejoin: round;
+    display: none;
   }
-
-  /* The one animated moment: the check draws itself once */
-  .badge path {
-    stroke-dasharray: 26;
-    stroke-dashoffset: 26;
+  .badge path, .badge circle.draw {
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
     animation: draw 0.55s 0.15s ease-out forwards;
   }
   @keyframes draw { to { stroke-dashoffset: 0; } }
 
-  h1 {
-    font-size: 28px;
-    font-weight: 700;
-    line-height: 1.2;
+  /* loading spinner */
+  .spinner {
+    width: 30px; height: 30px;
+    border: 3px solid var(--line);
+    border-top-color: var(--orange);
+    border-radius: 50%;
+    display: none;
+    animation: spin 0.8s linear infinite;
   }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- states (driven by data-state on .card) ---------- */
+  .card[data-state="loading"] .badge { background: #18243F; border-color: var(--line); }
+  .card[data-state="loading"] .spinner { display: block; }
+
+  .card[data-state="success"] .badge { background: var(--green-bg); border-color: var(--green-line); }
+  .card[data-state="success"] .ic-success { display: block; stroke: var(--green); }
+
+  .card[data-state="used"] .badge { background: var(--amber-bg); border-color: var(--amber-line); }
+  .card[data-state="used"] .ic-used { display: block; stroke: var(--orange); }
+
+  .card[data-state="invalid"] .badge,
+  .card[data-state="error"] .badge { background: var(--red-bg); border-color: var(--red-line); }
+  .card[data-state="invalid"] .ic-invalid,
+  .card[data-state="error"] .ic-invalid { display: block; stroke: var(--red); }
+
+  h1 { font-size: 28px; font-weight: 700; line-height: 1.2; }
 
   .message {
     margin-top: 8px;
@@ -121,23 +132,36 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .badge path { animation: none; stroke-dashoffset: 0; }
+    .badge path, .badge circle.draw { animation: none; stroke-dashoffset: 0; }
+    .spinner { animation-duration: 2s; }
   }
 </style>
 </head>
 <body>
 
   <main>
-    <section class="card" aria-live="polite">
+    <section class="card" id="card" data-state="loading" aria-live="polite">
       <div class="brand">packrat</div>
       <div class="accent"></div>
 
       <div class="badge" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+        <div class="spinner"></div>
+
+        <!-- check -->
+        <svg class="ic-success" viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+
+        <!-- already used: circle with "i" -->
+        <svg class="ic-used" viewBox="0 0 24 24">
+          <circle class="draw" cx="12" cy="12" r="9"/>
+          <path d="M12 11 V16.5 M12 7.6 V7.7"/>
+        </svg>
+
+        <!-- invalid / error: cross -->
+        <svg class="ic-invalid" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>
       </div>
 
-      <h1 id="title">Email verified</h1>
-      <p class="message" id="message">You can go back to the app and log in.</p>
+      <h1 id="title">Verifying your email</h1>
+      <p class="message" id="message">Just a moment…</p>
     </section>
   </main>
 
@@ -145,11 +169,58 @@
 
   <script>
     // ------------------------------------------------------------
-    // Your logic goes here.
-    // Handy hooks:
-    //   #title   -> the heading text
-    //   #message -> the message under it
+    // CONFIG: change this to your real verification endpoint.
+    // The page calls:  GET  API_URL?token=<token from this page's URL>
+    //
+    // How the response is read:
+    //   200 / 2xx            -> verified (success)
+    //   409 or 410           -> token already used
+    //   400, 401, 404, 422   -> invalid token
+    //   anything else / fetch failure -> generic error
     // ------------------------------------------------------------
+    const API_URL = "/api/verify-email";
+
+    const TEXT = {
+      success: ["Email verified",        "You can go back to the app and log in."],
+      used:    ["Link already used",     "This token has already been used. If your email is verified, you can go back to the app and log in."],
+      invalid: ["Invalid token",         "This verification link isn't valid. Check that you opened the full link from your email."],
+      error:   ["Something went wrong",  "We couldn't verify your email right now. Please try again in a moment."]
+    };
+
+    const card    = document.getElementById("card");
+    const titleEl = document.getElementById("title");
+    const msgEl   = document.getElementById("message");
+
+    function show(state) {
+      const [title, message] = TEXT[state];
+      card.dataset.state = state;
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      document.title = title + " · packrat";
+    }
+
+    async function verify() {
+      const token = (new URLSearchParams(window.location.search).get("token") || "").trim();
+
+      // no ?token=... in the URL
+      if (!token) return show("invalid");
+
+      try {
+        const res = await fetch(API_URL + "?token=" + encodeURIComponent(token), {
+          method: "GET",
+          headers: { "Accept": "application/json" }
+        });
+
+        if (res.ok)                                   return show("success");
+        if (res.status === 409 || res.status === 410) return show("used");
+        if ([400, 401, 404, 422].includes(res.status)) return show("invalid");
+        return show("error");
+      } catch (e) {
+        show("error");
+      }
+    }
+
+    verify();
   </script>
 
 </body>
