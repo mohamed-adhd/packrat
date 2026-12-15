@@ -104,6 +104,9 @@
   .card[data-state="used"] .badge { background: var(--amber-bg); border-color: var(--amber-line); }
   .card[data-state="used"] .ic-used { display: block; stroke: var(--orange); }
 
+  .card[data-state="expired"] .badge { background: var(--amber-bg); border-color: var(--amber-line); }
+  .card[data-state="expired"] .ic-expired { display: block; stroke: var(--orange); }
+
   .card[data-state="invalid"] .badge,
   .card[data-state="error"] .badge { background: var(--red-bg); border-color: var(--red-line); }
   .card[data-state="invalid"] .ic-invalid,
@@ -156,6 +159,12 @@
           <path d="M12 11 V16.5 M12 7.6 V7.7"/>
         </svg>
 
+        <!-- expired: clock -->
+        <svg class="ic-expired" viewBox="0 0 24 24">
+          <circle class="draw" cx="12" cy="12" r="9"/>
+          <path d="M12 7 V12 L15.5 14"/>
+        </svg>
+
         <!-- invalid / error: cross -->
         <svg class="ic-invalid" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>
       </div>
@@ -169,23 +178,32 @@
 
   <script>
     // ------------------------------------------------------------
-    // CONFIG: change this to your real verification endpoint.
-    // The page calls:  GET  API_URL?token=<token from this page's URL>
+    // CONFIG
+    // Step 1: the page asks VERIFY_URL if the token is usable.
+    //         Expected JSON response:  { "code": 100 | 99 | 98 }
+    //           100 = valid, 99 = already used, 98 = expired
     //
-    // How the response is read:
-    //   200 / 2xx            -> verified (success)
-    //   409 or 410           -> token already used
-    //   400, 401, 404, 422   -> invalid token
-    //   anything else / fetch failure -> generic error
+    // Step 2 (only when code is 100): the page calls CONFIRM_URL to
+    //         actually verify the account. Put your second endpoint
+    //         here. Leave it as "" to skip this step.
+    //         A 2xx response counts as success. If it answers with
+    //         JSON { "code": 99 } or { "code": 98 } that is respected too.
+    //
+    // The token is sent as ?token=<token> on both calls.
     // ------------------------------------------------------------
-    const API_URL = "/api/verify-email";
+    const VERIFY_URL  = "https://packrat-git-main-midouamdouni4-7219s-projects.vercel.app/verify";
+    const CONFIRM_URL = "";            // <- your second endpoint
+    const CONFIRM_METHOD = "GET";      // "GET" or "POST"
 
     const TEXT = {
-      success: ["Email verified",        "You can go back to the app and log in."],
-      used:    ["Link already used",     "This token has already been used. If your email is verified, you can go back to the app and log in."],
-      invalid: ["Invalid token",         "This verification link isn't valid. Check that you opened the full link from your email."],
-      error:   ["Something went wrong",  "We couldn't verify your email right now. Please try again in a moment."]
+      success: ["Email verified",       "You can go back to the app and log in."],
+      used:    ["Link already used",    "This verification link has already been used. If your email is verified, you can go back to the app and log in."],
+      expired: ["Link expired",         "This verification link has expired. Go back to the app and request a new one."],
+      invalid: ["Invalid token",        "This verification link isn't valid. Check that you opened the full link from your email."],
+      error:   ["Something went wrong", "We couldn't verify your email right now. Please try again in a moment."]
     };
+
+    const CODE_TO_STATE = { 100: "success", 99: "used", 98: "expired" };
 
     const card    = document.getElementById("card");
     const titleEl = document.getElementById("title");
@@ -199,22 +217,47 @@
       document.title = title + " · packrat";
     }
 
+    // reads { code } from a response, or null if the body isn't JSON
+    async function readCode(res) {
+      try {
+        const data = await res.json();
+        const code = Number(data.code ?? data.Code);
+        return Number.isFinite(code) ? code : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
     async function verify() {
       const token = (new URLSearchParams(window.location.search).get("token") || "").trim();
 
       // no ?token=... in the URL
       if (!token) return show("invalid");
 
+      const query = "?token=" + encodeURIComponent(token);
+
       try {
-        const res = await fetch(API_URL + "?token=" + encodeURIComponent(token), {
-          method: "GET",
+        // ---- step 1: check the token ----
+        const check = await fetch(VERIFY_URL + query, { headers: { "Accept": "application/json" } });
+        if (!check.ok) return show("error");
+
+        const code = await readCode(check);
+        if (code === null)          return show("error");
+        if (code !== 100)           return show(CODE_TO_STATE[code] || "invalid");
+
+        // ---- step 2: token is valid, confirm the account ----
+        if (!CONFIRM_URL) return show("success");
+
+        const confirm = await fetch(CONFIRM_URL + query, {
+          method: CONFIRM_METHOD,
           headers: { "Accept": "application/json" }
         });
+        if (!confirm.ok) return show("error");
 
-        if (res.ok)                                   return show("success");
-        if (res.status === 409 || res.status === 410) return show("used");
-        if ([400, 401, 404, 422].includes(res.status)) return show("invalid");
-        return show("error");
+        const confirmCode = await readCode(confirm);
+        if (confirmCode === 99 || confirmCode === 98) return show(CODE_TO_STATE[confirmCode]);
+
+        show("success");
       } catch (e) {
         show("error");
       }
