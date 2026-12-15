@@ -179,21 +179,14 @@
   <script>
     // ------------------------------------------------------------
     // CONFIG
-    // Step 1: the page asks VERIFY_URL if the token is usable.
-    //         Expected JSON response:  { "code": 100 | 99 | 98 }
-    //           100 = valid, 99 = already used, 98 = expired
+    // The page reads ?token=... from its own URL and sends it to the
+    // backend as:  POST /verify   { "hash": "<token>" }
     //
-    // Step 2 (only when code is 100): the page calls CONFIRM_URL to
-    //         actually verify the account. Put your second endpoint
-    //         here. Leave it as "" to skip this step.
-    //         A 2xx response counts as success. If it answers with
-    //         JSON { "code": 99 } or { "code": 98 } that is respected too.
-    //
-    // The token is sent as ?token=<token> on both calls.
+    // Backend codes:
+    //   100 = verified, 99 = already used, 97 = token not found,
+    //   101 = update failed (treated as invalid)
     // ------------------------------------------------------------
-    const VERIFY_URL  = "https://packrat-git-main-midouamdouni4-7219s-projects.vercel.app/verify";
-    const CONFIRM_URL = "";            // <- your second endpoint
-    const CONFIRM_METHOD = "GET";      // "GET" or "POST"
+    const VERIFY_URL = "https://packrat-git-main-midouamdouni4-7219s-projects.vercel.app/verify";
 
     const TEXT = {
       success: ["Email verified",       "You can go back to the app and log in."],
@@ -203,7 +196,7 @@
       error:   ["Something went wrong", "We couldn't verify your email right now. Please try again in a moment."]
     };
 
-    const CODE_TO_STATE = { 100: "success", 99: "used", 98: "expired" };
+    const CODE_TO_STATE = { 100: "success", 99: "used", 98: "expired", 97: "invalid", 101: "invalid" };
 
     const card    = document.getElementById("card");
     const titleEl = document.getElementById("title");
@@ -234,30 +227,18 @@
       // no ?token=... in the URL
       if (!token) return show("invalid");
 
-      const query = "?token=" + encodeURIComponent(token);
-
       try {
-        // ---- step 1: check the token ----
-        const check = await fetch(VERIFY_URL + query, { headers: { "Accept": "application/json" } });
-        if (!check.ok) return show("error");
-
-        const code = await readCode(check);
-        if (code === null)          return show("error");
-        if (code !== 100)           return show(CODE_TO_STATE[code] || "invalid");
-
-        // ---- step 2: token is valid, confirm the account ----
-        if (!CONFIRM_URL) return show("success");
-
-        const confirm = await fetch(CONFIRM_URL + query, {
-          method: CONFIRM_METHOD,
-          headers: { "Accept": "application/json" }
+        const res = await fetch(VERIFY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ hash: token })
         });
-        if (!confirm.ok) return show("error");
 
-        const confirmCode = await readCode(confirm);
-        if (confirmCode === 99 || confirmCode === 98) return show(CODE_TO_STATE[confirmCode]);
+        // read the code even on 4xx, the backend sends { code } with BadRequest too
+        const code = await readCode(res);
+        if (code === null) return show("error");
 
-        show("success");
+        show(CODE_TO_STATE[code] || "invalid");
       } catch (e) {
         show("error");
       }
