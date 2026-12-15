@@ -44,9 +44,23 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
     cmdo.Parameters.AddWithValue(body.password);
 
     var county = (long)(await cmdo.ExecuteScalarAsync())!;
-    return county > 0
-        ? Results.Ok(new { code=100 })
-        : Results.Ok(new{code=99});
+
+
+    if (county>0){
+        await using var cmdz = db.CreateCommand("SELECT verified FROM users WHERE email = $1 AND password = $2");
+        cmdz.Parameters.AddWithValue(body.email);
+        cmdz.Parameters.AddWithValue(body.password);
+        var used = await cmdz.ExecuteScalarAsync();
+        if ((bool)used==false){
+            return Results.Ok(new { code=103 })
+        }else{
+            return Results.Ok(new { code=100 })
+        }
+
+    }
+    else{
+        return Results.Ok(new{code=99});
+    } 
 });
 
 
