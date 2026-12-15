@@ -59,11 +59,11 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
 
 app.MapPost("/verify", async (TokenRequest body, NpgsqlDataSource db) =>
 {
-    byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+    byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(body.hash));
     string nnn = Convert.ToHexString(hash).ToLowerInvariant();
     await using var cmd = db.CreateCommand("SELECT * FROM tokens WHERE hash = $1");
-    cmd.Parameters.AddWithValue(body.hash);
-    var count = (long)(await cmd.ExecuteScalarAsync())!;
+    cmd.Parameters.AddWithValue(nnn);
+    var count = (long)(await cmd.ExecuteScalarAsync());
     if (count==0){
         return Results.Ok(new { code=97});
     }
@@ -75,26 +75,29 @@ app.MapPost("/verify", async (TokenRequest body, NpgsqlDataSource db) =>
     var result = await cmd.ExecuteScalarAsync();
     
     
-    if (!result){
+    if ((bool)result==true){
         return Results.Ok(new{code=99});
     }
     else {
-        await using var cmd = db.CreateCommand("SELECT email FROM tokens WHERE hash = $1;");
-        cmd.Parameters.AddWithValue(body.hash);
-        var email = await cmd.ExecuteScalarAsync();
+        await using var cmdt = db.CreateCommand("""
+            WITH t AS (
+                UPDATE tokens
+                SET used = true
+                WHERE hash = $1 AND used = false
+                RETURNING email
+            )
+            UPDATE users
+            SET verified = true
+            WHERE email IN (SELECT email FROM t);
+            """);
+        cmdt.Parameters.AddWithValue(nnn);
 
+        int affected = await cmdt.ExecuteNonQueryAsync();
 
-
-        await using var cmdo = db.CreateCommand("UPDATE tokens SET used = True WHERE hash = $1;");
-        cmdo.Parameters.AddWithValue(body.hash);
-        await cmdo.ExecuteScalarAsync();
-
-        await using var cmdoo = db.CreateCommand("UPDATE users SET verified = True WHERE email = $1;");
-        cmdoo.Parameters.AddWithValue(email);
-        await cmdoo.ExecuteScalarAsync();
-        return Results.Ok(new{code=100});
-
-    }
+        return affected == 1
+            ? Results.Ok(new { code = 100 })
+            : Results.BadRequest(new { code = 101 }); 
+            }
         
 });
 
