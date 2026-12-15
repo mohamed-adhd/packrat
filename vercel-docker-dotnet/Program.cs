@@ -49,6 +49,58 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
         : Results.Ok(new{code=99});
 });
 
+
+
+
+
+
+
+
+
+app.MapPost("/verify", async (TokenRequest body, NpgsqlDataSource db) =>
+{
+    byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+    string nnn = Convert.ToHexString(hash).ToLowerInvariant();
+    await using var cmd = db.CreateCommand("SELECT * FROM tokens WHERE hash = $1");
+    cmd.Parameters.AddWithValue(body.hash);
+    var count = (long)(await cmd.ExecuteScalarAsync())!;
+    if (count==0){
+        return Results.Ok(new { code=97});
+    }
+
+
+    await using var cmdo = db.CreateCommand("SELECT used FROM tokens WHERE hash=$1 ");
+
+    cmd.Parameters.AddWithValue(body.hash);
+    var result = await cmd.ExecuteScalarAsync();
+    
+    
+    if (!result){
+        return Results.Ok(new{code=99});
+    }
+    else {
+        
+    }
+        
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static async Task returnnsend(NpgsqlDataSource db,string email){
 
     byte[] bytes = RandomNumberGenerator.GetBytes(32);
@@ -150,4 +202,5 @@ static string ToNpgsql(string url)
 }
 
 record LoginRequest(string email, string password);
+record TokenRequest(string hash);
 record RegisterRequest(string name,string aftername,string email, string password);
