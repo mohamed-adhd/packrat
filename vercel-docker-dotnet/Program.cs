@@ -92,6 +92,7 @@ app.MapPost("/verify", async (TokenRequest body, NpgsqlDataSource db) =>
         await using var cmdoo = db.CreateCommand("UPDATE users SET verified = True WHERE email = $1;");
         cmdoo.Parameters.AddWithValue(email);
         await cmdoo.ExecuteScalarAsync();
+        return Results.Ok(new{code=100});
 
     }
         
