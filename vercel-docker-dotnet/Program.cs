@@ -56,50 +56,34 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
 
 
 
-
-app.MapPost("/verify", async (TokenRequest body, NpgsqlDataSource db) =>
+static async Task<IResult> VerifyToken(string token, NpgsqlDataSource db)
 {
-    byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(body.hash));
-    string nnn = Convert.ToHexString(hash).ToLowerInvariant();
-    await using var cmd = db.CreateCommand("SELECT * FROM tokens WHERE hash = $1");
-    cmd.Parameters.AddWithValue(nnn);
-    var count = (long)(await cmd.ExecuteScalarAsync());
-    if (count==0){
-        return Results.Ok(new { code=97});
-    }
+    var hash = Convert.ToHexString(
+        SHA256.HashData(Encoding.UTF8.GetBytes(token))).ToLowerInvariant();
 
+    await using var cmd = db.CreateCommand("""
+        WITH t AS (
+            UPDATE tokens SET used = true
+            WHERE hash = $1 AND used = false
+            RETURNING email
+        )
+        UPDATE users SET verified = true
+        WHERE email IN (SELECT email FROM t);
+        """);
+    cmd.Parameters.AddWithValue(hash);
 
-    await using var cmdo = db.CreateCommand("SELECT used FROM tokens WHERE hash=$1 ");
+    if (await cmd.ExecuteNonQueryAsync() == 1)
+        return Results.Ok(new { code = 100 });  
+    await using var check = db.CreateCommand("SELECT used FROM tokens WHERE hash = $1");
+    check.Parameters.AddWithValue(hash);
+    var used = await check.ExecuteScalarAsync();
 
-    cmd.Parameters.AddWithValue(body.hash);
-    var result = await cmd.ExecuteScalarAsync();
-    
-    
-    if ((bool)result==true){
-        return Results.Ok(new{code=99});
-    }
-    else {
-        await using var cmdt = db.CreateCommand("""
-            WITH t AS (
-                UPDATE tokens
-                SET used = true
-                WHERE hash = $1 AND used = false
-                RETURNING email
-            )
-            UPDATE users
-            SET verified = true
-            WHERE email IN (SELECT email FROM t);
-            """);
-        cmdt.Parameters.AddWithValue(nnn);
+    return used is null
+        ? Results.Ok(new { code = 97 })       
+        : Results.Ok(new { code = 99 });        
+}
 
-        int affected = await cmdt.ExecuteNonQueryAsync();
-
-        return affected == 1
-            ? Results.Ok(new { code = 100 })
-            : Results.BadRequest(new { code = 101 }); 
-            }
-        
-});
+app.MapPost("/verify", (TokenRequest body, NpgsqlDataSource db) => VerifyToken(body.hash, db));
 
 
 
