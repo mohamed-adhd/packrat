@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>packrat · archive locally, retrieve anywhere</title>
+<meta name="description" content="Cross-platform desktop archiving client with multi-algorithm compression, account-based cloud storage and analytics dashboards.">
+<script>document.documentElement.classList.add("js");</script>
+<style>
+  /* Palette from the packrat app + verification page */
+  :root {
+    --bg-top:#101A33; --bg-bottom:#0A1020; --panel:#131D36; --panel2:#18243F;
+    --line:#25355A; --orange:#EE8A3C; --green:#5FD0A3; --green-bg:#15332D;
+    --green-line:#2B6B58; --text:#EEF2FA; --muted:#8E9BBA;
+  }
+  * { box-sizing:border-box; margin:0; }
+  html { scroll-behavior:smooth; scroll-padding-top:72px; }
+  body {
+    background:linear-gradient(135deg,var(--bg-top),var(--bg-bottom)) fixed;
+    color:var(--text); line-height:1.6;
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a { color:inherit; text-decoration:none; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 24px; }
+
+  /* ---------- nav ---------- */
+  nav { position:sticky; top:0; z-index:10; backdrop-filter:blur(10px);
+        background:rgba(10,16,32,.72); border-bottom:1px solid rgba(37,53,90,.6); }
+  nav .wrap { display:flex; align-items:center; justify-content:space-between; height:60px; }
+  .brand { font-size:20px; font-weight:700; letter-spacing:.2px; }
+  .brand::after { content:""; display:block; width:26px; height:3px; border-radius:2px;
+                  background:var(--orange); margin-top:3px; }
+  .links { display:flex; gap:24px; font-size:14px; color:var(--muted); }
+  .links a:hover { color:var(--text); }
+
+  /* ---------- sections ---------- */
+  section { padding:84px 0 20px; }
+  .eyebrow { font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--orange); font-weight:600; }
+  h2 { font-size:32px; line-height:1.2; margin:8px 0 12px; }
+  .lead { color:var(--muted); max-width:620px; font-size:16px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:16px;
+           box-shadow:0 18px 44px rgba(0,0,0,.3); }
+  .grid { display:grid; gap:16px; margin-top:32px; }
+  .g2 { grid-template-columns:repeat(2,1fr); }
+  .g3 { grid-template-columns:repeat(3,1fr); }
+  .g4 { grid-template-columns:repeat(4,1fr); }
+
+  /* ---------- hero ---------- */
+  .hero { padding-top:76px; display:grid; grid-template-columns:1.15fr .85fr; gap:40px; align-items:center; }
+  h1 { font-size:clamp(36px,6vw,58px); line-height:1.08; font-weight:700; margin:10px 0 18px; }
+  h1 span { color:var(--orange); }
+  .tag { display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--muted);
+         border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:5px 14px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--orange); animation:pulse 1.8s infinite; }
+  @keyframes pulse { 50% { opacity:.3; } }
+  .cta { display:flex; gap:12px; margin-top:28px; flex-wrap:wrap; }
+  .btn { padding:11px 22px; border-radius:10px; font-weight:600; font-size:14px; border:1px solid var(--line);
+         background:var(--panel2); transition:transform .2s, border-color .2s; }
+  .btn:hover { transform:translateY(-2px); border-color:var(--orange); }
+  .btn.primary { background:var(--orange); color:#0A1020; border-color:var(--orange); }
+
+  .gauge { padding:30px 28px 26px; text-align:center; }
+  .gauge svg { width:100%; max-width:300px; }
+  .arc-bg, .arc { fill:none; stroke-width:14; stroke-linecap:round; }
+  .arc-bg { stroke:var(--line); }
+  .arc { stroke:var(--orange); stroke-dasharray:283; stroke-dashoffset:283; transition:stroke-dashoffset 1.8s cubic-bezier(.2,.7,.2,1) .3s; }
+  .gauge.in .arc { stroke-dashoffset:79; } /* ~72% */
+  .pct { font-size:40px; font-weight:700; margin-top:-70px; }
+  .gcap { color:var(--muted); font-size:13px; margin-top:4px; }
+  .gfile { display:flex; justify-content:space-between; margin-top:22px; padding-top:16px;
+           border-top:1px solid var(--line); font-size:13px; color:var(--muted); }
+  .gfile b { color:var(--green); font-weight:600; }
+
+  /* ---------- cards ---------- */
+  .card { padding:24px; transition:transform .25s, border-color .25s; }
+  .card:hover { transform:translateY(-4px); border-color:var(--orange); }
+  .card h3 { font-size:17px; margin-bottom:6px; }
+  .card p { color:var(--muted); font-size:14px; }
+  .ico { width:40px; height:40px; border-radius:11px; display:grid; place-items:center; margin-bottom:14px;
+         background:var(--panel2); border:1px solid var(--line); color:var(--orange); font-weight:700; font-size:13px; }
+  .algo .ico { font-family:ui-monospace,Consolas,monospace; }
+
+  /* ---------- stack ---------- */
+  .chips { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+  .chip { padding:7px 15px; border-radius:999px; background:var(--panel); border:1px solid var(--line);
+          font-size:13px; color:var(--muted); }
+  .chip b { color:var(--text); font-weight:600; }
+
+  /* ---------- roadmap ---------- */
+  .road { margin-top:34px; position:relative; padding-left:34px; }
+  .road::before { content:""; position:absolute; left:11px; top:6px; bottom:6px; width:2px; background:var(--line); }
+  .step { position:relative; padding:0 0 26px; }
+  .step::before { content:""; position:absolute; left:-31px; top:5px; width:14px; height:14px; border-radius:50%;
+                  background:var(--bg-bottom); border:2px solid var(--line); }
+  .step.done::before { background:var(--green); border-color:var(--green); }
+  .step.now::before { background:var(--orange); border-color:var(--orange); box-shadow:0 0 0 5px rgba(238,138,60,.2); }
+  .step h3 { font-size:17px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .step p { color:var(--muted); font-size:14px; margin-top:2px; }
+  .badge { font-size:11px; font-weight:600; padding:2px 10px; border-radius:999px; letter-spacing:.4px; }
+  .b-done { background:var(--green-bg); color:var(--green); border:1px solid var(--green-line); }
+  .b-now  { background:#3A2A1C; color:var(--orange); border:1px solid #7A5530; }
+  .b-next { background:var(--panel2); color:var(--muted); border:1px solid var(--line); }
+
+  /* ---------- contact ---------- */
+  .contact { display:flex; align-items:center; gap:14px; padding:18px 20px; }
+  .contact .ico { margin:0; flex:none; }
+  .contact small { display:block; color:var(--muted); font-size:13px; }
+  .contact strong { font-size:15px; }
+
+  footer { margin-top:84px; border-top:1px solid var(--line); padding:26px 0 30px; text-align:center;
+           color:var(--muted); font-size:13px; }
+  footer a { color:var(--orange); }
+
+  /* ---------- scroll fade-in ---------- */
+  .js .reveal { opacity:0; transform:translateY(28px);
+                transition:opacity .8s ease, transform .8s ease; transition-delay:var(--d,0s); }
+  .js .reveal.in { opacity:1; transform:none; }
+
+  @media (max-width:860px) {
+    .hero { grid-template-columns:1fr; }
+    .g3, .g4 { grid-template-columns:repeat(2,1fr); }
+    .links a:not(:last-child) { display:none; }
+  }
+  @media (max-width:560px) {
+    .g2, .g3, .g4 { grid-template-columns:1fr; }
+    h2 { font-size:27px; }
+    section { padding-top:64px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    .js .reveal { opacity:1; transform:none; transition:none; }
+    .arc { transition:none; stroke-dashoffset:79; }
+    .dot { animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#top" class="brand">packrat</a>
+    <div class="links">
+      <a href="#about">About</a><a href="#algorithms">Algorithms</a><a href="#built">Built with</a>
+      <a href="#status">Status</a><a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top" class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div>
+      <span class="tag reveal"><i class="dot"></i> In development</span>
+      <h1 class="reveal" style="--d:.1s">Archive locally.<br><span>Retrieve anywhere.</span></h1>
+      <p class="lead reveal" style="--d:.2s">packrat is a cross-platform desktop archiving client. Compress your files with the algorithm that fits them, keep them in your own cloud storage, and see exactly how much space you save.</p>
+      <div class="cta reveal" style="--d:.3s">
+        <a class="btn primary" href="https://github.com/mohamed-adhd/packrat" target="_blank" rel="noopener">View on GitHub</a>
+        <a class="btn" href="#status">Development status</a>
+      </div>
+    </div>
+    <div class="panel gauge reveal" style="--d:.25s" id="gauge">
+      <svg viewBox="0 0 200 110" aria-hidden="true">
+        <path class="arc-bg" d="M 10 100 A 90 90 0 0 1 190 100"/>
+        <path class="arc" d="M 10 100 A 90 90 0 0 1 190 100"/>
+      </svg>
+      <div class="pct">72%</div>
+      <div class="gcap">space saved</div>
+      <div class="gfile"><span>archive.pack</span><b>compressed</b></div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="reveal"><span class="eyebrow">What it will offer</span>
+      <h2>One archiver, your files everywhere</h2>
+      <p class="lead">Everything you need to pack, store and track your archives, in a single desktop app.</p></div>
+    <div class="grid g3">
+      <div class="panel card reveal"><div class="ico">01</div><h3>Multi-algorithm compression</h3><p>Choose from several algorithms per file or folder, depending on what you are packing and how much loss you accept.</p></div>
+      <div class="panel card reveal" style="--d:.1s"><div class="ico">02</div><h3>Cloud storage with an account</h3><p>Sign in, upload your archives to Cloudflare R2 and download them again from any machine.</p></div>
+      <div class="panel card reveal" style="--d:.2s"><div class="ico">03</div><h3>Analytics dashboards</h3><p>History and status views show your compression ratios, sizes and activity over time.</p></div>
+    </div>
+  </section>
+
+  <!-- ALGORITHMS -->
+  <section id="algorithms">
+    <div class="reveal"><span class="eyebrow">Compression</span>
+      <h2>Four algorithms, implemented from scratch</h2>
+      <p class="lead">Each one trades speed, ratio and fidelity differently. packrat lets you pick the right tool.</p></div>
+    <div class="grid g4 algo">
+      <div class="panel card reveal"><div class="ico">LZ</div><h3>LZ77</h3><p>Replaces repeated sequences with back-references into a sliding window.</p></div>
+      <div class="panel card reveal" style="--d:.08s"><div class="ico">HF</div><h3>Huffman</h3><p>Entropy coding only: frequent bytes get shorter codes, rare bytes longer ones.</p></div>
+      <div class="panel card reveal" style="--d:.16s"><div class="ico">RL</div><h3>RLE</h3><p>Run-length encoding collapses long runs of identical bytes into a count and a value.</p></div>
+      <div class="panel card reveal" style="--d:.24s"><div class="ico">QZ</div><h3>Lossy quantizer</h3><p>A simple quantizer that reduces precision for much smaller output when exactness is not needed.</p></div>
+    </div>
+  </section>
+
+  <!-- BUILT WITH -->
+  <section id="built">
+    <div class="reveal"><span class="eyebrow">How it is made</span>
+      <h2>A desktop client and a small cloud backend</h2>
+      <p class="lead">The client is a C# Avalonia app built on the MVVM pattern, so it runs on Windows, Linux and macOS. It talks to a lightweight API for accounts, email verification and storage.</p></div>
+    <div class="grid g2">
+      <div class="panel card reveal"><h3>Client</h3><p>Avalonia UI with MVVM and CommunityToolkit.Mvvm. Views for home, pack, history, status and register, all sharing one dark theme.</p></div>
+      <div class="panel card reveal" style="--d:.1s"><h3>Backend</h3><p>ASP.NET Core minimal API in a Docker container on Vercel, with Postgres through Npgsql, BCrypt password hashing and hashed one-time email verification tokens.</p></div>
+    </div>
+    <div class="chips reveal">
+      <span class="chip"><b>C#</b> / .NET 10</span><span class="chip"><b>Avalonia</b> UI</span>
+      <span class="chip"><b>MVVM</b></span><span class="chip"><b>Cloudflare R2</b></span>
+      <span class="chip"><b>Vercel</b> + Postgres</span><span class="chip"><b>Docker</b></span>
+    </div>
+  </section>
+
+  <!-- STATUS -->
+  <section id="status">
+    <div class="reveal"><span class="eyebrow">Development stage</span>
+      <h2>Repository state: in progress</h2>
+      <p class="lead">packrat is under active development and not ready for daily use yet. Here is where things stand.</p></div>
+    <div class="road">
+      <div class="step done reveal"><h3>Desktop app shell <span class="badge b-done">DONE</span></h3><p>Main window, navigation, themed views and file and folder pickers.</p></div>
+      <div class="step done reveal"><h3>Accounts and email verification <span class="badge b-done">DONE</span></h3><p>Registration, hashed passwords and verification links with used and expired token handling.</p></div>
+      <div class="step now reveal"><h3>Compression algorithms <span class="badge b-now">IN PROGRESS</span></h3><p>Implementing LZ77, Huffman, RLE and the lossy quantizer.</p></div>
+      <div class="step reveal"><h3>Cloud upload and retrieval <span class="badge b-next">PLANNED</span></h3><p>Store archives in Cloudflare R2 and fetch them from any device.</p></div>
+      <div class="step reveal"><h3>Analytics dashboards <span class="badge b-next">PLANNED</span></h3><p>Compression ratios, history and usage charts.</p></div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="reveal"><span class="eyebrow">Contact</span>
+      <h2>Questions, ideas or feedback?</h2>
+      <p class="lead">Reach out on any of these. Contributions and suggestions are welcome.</p></div>
+    <div class="grid g2">
+      <!-- TODO: put your Discord invite or profile link in the href -->
+      <a class="panel card contact reveal" href="#" target="_blank" rel="noopener"><div class="ico">DC</div><div><small>Discord</small><strong>Add your Discord</strong></div></a>
+      <a class="panel card contact reveal" style="--d:.08s" href="https://www.linkedin.com/in/mohamed--amdouni" target="_blank" rel="noopener"><div class="ico">in</div><div><small>LinkedIn</small><strong>mohamed--amdouni</strong></div></a>
+      <a class="panel card contact reveal" style="--d:.16s" href="https://instagram.com/mohamed.dlc" target="_blank" rel="noopener"><div class="ico">IG</div><div><small>Instagram</small><strong>@mohamed.dlc</strong></div></a>
+      <a class="panel card contact reveal" style="--d:.24s" href="https://github.com/mohamed-adhd" target="_blank" rel="noopener"><div class="ico">GH</div><div><small>GitHub</small><strong>mohamed-adhd</strong></div></a>
+    </div>
+  </section>
+</main>
+
+<footer>made by <a href="https://github.com/mohamed-adhd" target="_blank" rel="noopener">mohamed-adhd</a></footer>
+
+<script>
+  // Scroll fade-in: add .in when an element enters the viewport
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+</script>
+</body>
+</html>
