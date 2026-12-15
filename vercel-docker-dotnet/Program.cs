@@ -128,7 +128,7 @@ static async Task returnnsend(NpgsqlDataSource db,string email){
 
     byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(token));
     string nnn = Convert.ToHexString(hash).ToLowerInvariant();
-    await using var cmdo = db.CreateCommand("INSERT INTO tokens (hash,email,created_at,used) VALUES($1,$2,CURRENT_TIMESTAMP,False) RETURNING *;");
+    await using var cmdo = db.CreateCommand("INSERT INTO tokens (hash,email,used) VALUES($1,$2,False) RETURNING *;");
     cmdo.Parameters.AddWithValue(nnn);
     cmdo.Parameters.AddWithValue(email);
     await cmdo.ExecuteNonQueryAsync(); 
