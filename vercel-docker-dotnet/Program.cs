@@ -62,7 +62,7 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
 
     }
     else{
-        return Results.Ok(new{code=99});
+        return Results.Ok(new{code=99},new(id=5098));
     } 
 });
 
@@ -101,6 +101,21 @@ static async Task<IResult> VerifyToken(string token, NpgsqlDataSource db)
 }
 
 app.MapPost("/verify", (TokenRequest body, NpgsqlDataSource db) => VerifyToken(body.hash, db));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -192,10 +207,94 @@ app.MapPost("/register", async (RegisterRequest body, NpgsqlDataSource db) =>
     if (rows == 1)
     {
         await returnnsend(db, body.email);
+        
         return Results.Ok(new { code = 100 });
     }
     return Results.Ok(new { code = 99 });
 });
+
+
+
+
+
+//god forgive me for the monstrocity i m about to write
+
+
+
+// blackblaze section
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -218,6 +317,20 @@ static string ToNpgsql(string url)
         SslMode = SslMode.Require
     }.ConnectionString;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 record LoginRequest(string email, string password);
 record TokenRequest(string hash);
