@@ -79,7 +79,20 @@ app.MapPost("/verify", async (TokenRequest body, NpgsqlDataSource db) =>
         return Results.Ok(new{code=99});
     }
     else {
-        
+        await using var cmd = db.CreateCommand("SELECT email FROM tokens WHERE hash = $1;");
+        cmd.Parameters.AddWithValue(body.hash);
+        var email = await cmd.ExecuteScalarAsync();
+
+
+
+        await using var cmdo = db.CreateCommand("UPDATE tokens SET used = True WHERE hash = $1;");
+        cmdo.Parameters.AddWithValue(body.hash);
+        await cmdo.ExecuteScalarAsync();
+
+        await using var cmdoo = db.CreateCommand("UPDATE users SET verified = True WHERE email = $1;");
+        cmdoo.Parameters.AddWithValue(email);
+        await cmdoo.ExecuteScalarAsync();
+
     }
         
 });
