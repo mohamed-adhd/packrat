@@ -33,6 +33,10 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             IsError = true;
             Message = "email doesnt exist";
+        }else if (x == 103)
+        {
+            IsError = true;
+            Message = "email not verified , check your inbox!";
         }
     }
 
