@@ -22,7 +22,12 @@ builder.Services.AddSingleton(NpgsqlDataSource.Create(ToNpgsql(raw)));
 
 var app = builder.Build();
 
-app.MapGet("/", () => Results.Json(new { state = "online" }));
+app.MapGet("/", () =>{
+    var path = Path.Combine(AppContext.BaseDirectory, "wwwroot", "index.html");
+    return File.Exists(path)
+        ? Results.File(path, "text/html")
+        : Results.NotFound($"Not found: {path}");
+}
 
 
 
