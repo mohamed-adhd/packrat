@@ -49,6 +49,7 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
     var county = (long)(await cmdo.ExecuteScalarAsync())!;
 
 
+
     if (county>0){
         await using var cmdz = db.CreateCommand("SELECT verified FROM users WHERE email = $1 AND password = $2");
         cmdz.Parameters.AddWithValue(body.email);
@@ -57,6 +58,25 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
         if ((bool)used==false){
             return Results.Ok(new { code=103 });
         }else{
+            var key = Environment.GetEnvironmentVariable("SECRET_KEY");;   
+            var token = new JwtSecurityToken(claims: new[] { new Claim(ClaimTypes.Email, email) },expires: DateTime.UtcNow.AddHours(1),signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256)); 
+            return new JwtSecurityTokenHandler().WriteToken(token);   
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             return Results.Ok(new { code=100 });
         }
 

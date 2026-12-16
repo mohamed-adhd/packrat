@@ -30,4 +30,9 @@ public class ApiClient
         return result.code;
 
     }
+
+    public async Task<int> fetch(int id)
+    {
+        
+    }
 }
