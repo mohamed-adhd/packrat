@@ -12,6 +12,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private bool isError;
     [ObservableProperty] private string message = "";
     public ApiClient client = new();
+    [ObservableProperty] private string sECRET_KEY = "";
 
     public MainWindowViewModel()
     {
@@ -21,19 +22,20 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     async Task Loginn()
     {
-        int x = await client.login(Email, Password);
-        if (x == 100)
+        loginres x = await client.login(Email, Password);
+        if (x.code == 100)
         {
+            SECRET_KEY = x.token;
             Current_page = new HomeViewModel(this);
-        }else if (x == 99)
+        }else if (x.code == 99)
         {
             IsError = true;
             Message = "something went wrong , try again";
-        }else if (x == 102)
+        }else if (x.code == 102)
         {
             IsError = true;
             Message = "email doesnt exist";
-        }else if (x == 103)
+        }else if (x.code == 103)
         {
             IsError = true;
             Message = "email not verified , check your inbox!";

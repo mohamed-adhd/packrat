@@ -5,7 +5,7 @@ using System;
 using System.Threading.Tasks;
 public record creds(string email, string password);
 
-public record loginres(int code);
+public record loginres(int code,string token);
 public record regcreds(string email, string password,string name, string aftername);
 
 public record res(bool pass);
@@ -15,13 +15,13 @@ public class ApiClient
     {
         BaseAddress = new Uri("https://packrat-git-main-midouamdouni4-7219s-projects.vercel.app/")
     };
-    public async Task<int> login(string email, string password)
+    public async Task<loginres> login(string email, string password)
     {
         var response = await _http.PostAsJsonAsync("/login", new creds(email, password));
         if (!response.IsSuccessStatusCode)
-            return -1;
+            return null;
         var result = await response.Content.ReadFromJsonAsync<loginres>();
-        return result.code;
+        return result;
     }
     public async Task<int> register(string email, string password,string name,string aftername)
     {
