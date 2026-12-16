@@ -63,7 +63,7 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
         }else{
             var secret = Environment.GetEnvironmentVariable("SECRET_KEY")!;
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));  
-            var token = new JwtSecurityToken(claims: new[] { new Claim(ClaimTypes.Email, email) },expires: DateTime.UtcNow.AddHours(1),signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
+            var token = new JwtSecurityToken(claims: new[] { new Claim(ClaimTypes.Email, body.email) },expires: DateTime.UtcNow.AddHours(1),signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
             return Results.Ok(new LoginResponse(100, new JwtSecurityTokenHandler().WriteToken(token)));
         }
 
