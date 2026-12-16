@@ -3,7 +3,10 @@ using System.Net.Http.Headers;
 using System.Net.Mail;
 using System.Security.Cryptography;
 using System.Text;
-
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using Microsoft.IdentityModel.Tokens;
 
 using System.Net;
 
@@ -58,31 +61,15 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
         if ((bool)used==false){
             return Results.Ok(new { code=103 });
         }else{
-            var key = Environment.GetEnvironmentVariable("SECRET_KEY");;   
-            var token = new JwtSecurityToken(claims: new[] { new Claim(ClaimTypes.Email, email) },expires: DateTime.UtcNow.AddHours(1),signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256)); 
-            return new JwtSecurityTokenHandler().WriteToken(token);   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            return Results.Ok(new { code=100 });
+            var secret = Environment.GetEnvironmentVariable("SECRET_KEY")!;
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));  
+            var token = new JwtSecurityToken(claims: new[] { new Claim(ClaimTypes.Email, email) },expires: DateTime.UtcNow.AddHours(1),signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
+            return Results.Ok(new LoginResponse(100, new JwtSecurityTokenHandler().WriteToken(token)));
         }
 
     }
     else{
-        return Results.Ok(new{code=99},new(id=5098));
+        return Results.Ok(new{code=99});
     } 
 });
 
@@ -351,7 +338,7 @@ static string ToNpgsql(string url)
 
 
 
-
+public record LoginResponse(int code, string? token = null);
 record LoginRequest(string email, string password);
 record TokenRequest(string hash);
 record RegisterRequest(string name,string aftername,string email, string password);
