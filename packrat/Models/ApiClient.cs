@@ -21,6 +21,7 @@ public class ApiClient
         if (!response.IsSuccessStatusCode)
             return null;
         var result = await response.Content.ReadFromJsonAsync<loginres>();
+        Console.WriteLine("NIGGA WE GOT"+result.token);
         return result;
     }
     public async Task<int> register(string email, string password,string name,string aftername)
@@ -31,8 +32,5 @@ public class ApiClient
 
     }
 
-    public async Task<int> fetch(int id)
-    {
-        
-    }
+    
 }
