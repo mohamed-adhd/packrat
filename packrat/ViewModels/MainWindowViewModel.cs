@@ -12,7 +12,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private string password = "";
     [ObservableProperty] private bool isError;
     [ObservableProperty] private string message = "";
-    public ApiClient client = new();
+    public ApiClient client = new ApiClient();
     [ObservableProperty] private string sECRET_KEY = "";
 
     public MainWindowViewModel()
@@ -24,6 +24,12 @@ public partial class MainWindowViewModel : ViewModelBase
     async Task Loginn()
     {
         loginres x = await client.login(Email, Password);
+        if (x == null)
+        {
+            IsError = true;
+            Message = "Server returned an empty response";
+            return;
+        }
         if (x.code == 100)
         {
             SECRET_KEY = x.token;

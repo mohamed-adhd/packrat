@@ -98,7 +98,7 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
             
             
             var fytb = await cmdzz.ExecuteScalarAsync();
-            return Results.Ok(new LoginResponse(100, new JwtSecurityTokenHandler().WriteToken(token),(int)fytb));
+            return Results.Ok(new LoginResponse(100, new JwtSecurityTokenHandler().WriteToken(token),Convert.ToInt32(fytb)));
         }
 
     }
