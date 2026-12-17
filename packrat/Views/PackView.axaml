@@ -272,73 +272,48 @@
 
 
     <!-- File / Folder mode switch -->
-    <Style Selector="ToggleButton.mode">
-      <Setter Property="Padding" Value="0"/>
-      <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="HorizontalAlignment" Value="Right"/>
-      <Setter Property="VerticalAlignment" Value="Center"/>
-    </Style>
-    <Style Selector="ToggleButton.mode /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="BorderThickness" Value="0"/>
-      <Setter Property="Padding" Value="0"/>
-    </Style>
-    <Style Selector="ToggleButton.mode:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent"/>
-    </Style>
-    <Style Selector="ToggleButton.mode:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent"/>
-    </Style>
-    <Style Selector="ToggleButton.mode:checked /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent"/>
-    </Style>
-    <Style Selector="ToggleButton.mode:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent"/>
-    </Style>
-    <Style Selector="ToggleButton.mode:checked:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent"/>
-    </Style>
-
-    <Style Selector="ToggleButton.mode Border.seg">
-      <Setter Property="CornerRadius" Value="7"/>
+    <Style Selector="Button.seg">
       <Setter Property="Padding" Value="16,6"/>
-      <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="Transitions">
-        <Transitions>
-          <BrushTransition Property="Background" Duration="0:0:0.15"/>
-        </Transitions>
-      </Setter>
-    </Style>
-    <Style Selector="ToggleButton.mode Border.seg > TextBlock">
+      <Setter Property="CornerRadius" Value="7"/>
       <Setter Property="FontSize" Value="13"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.seg /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Foreground" Value="{StaticResource Muted}"/>
     </Style>
-
-    <!-- Off = File is active -->
-    <Style Selector="ToggleButton.mode Border.fileSeg">
-      <Setter Property="Background" Value="{StaticResource Orange}"/>
-    </Style>
-    <Style Selector="ToggleButton.mode Border.fileSeg > TextBlock">
-      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-    </Style>
-
-    <!-- On = Folder is active -->
-    <Style Selector="ToggleButton.mode:checked Border.fileSeg">
+    <Style Selector="Button.seg:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.seg:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="Transparent"/>
     </Style>
-    <Style Selector="ToggleButton.mode:checked Border.fileSeg > TextBlock">
-      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    <Style Selector="Button.seg.active /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Orange}"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
     </Style>
-    <Style Selector="ToggleButton.mode:checked Border.folderSeg">
+    <Style Selector="Button.seg.active:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.seg.active:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{StaticResource Orange}"/>
     </Style>
-    <Style Selector="ToggleButton.mode:checked Border.folderSeg > TextBlock">
-      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+
+    <!-- Status banner: spinner animation -->
+    <Style Selector="Path.spinner">
+      <Setter Property="RenderTransform">
+        <RotateTransform Angle="0"/>
+      </Setter>
+      <Style.Animations>
+        <Animation Duration="0:0:0.9" IterationCount="Infinite">
+          <KeyFrame Cue="0%">
+            <Setter Property="RotateTransform.Angle" Value="0"/>
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="RotateTransform.Angle" Value="360"/>
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
     </Style>
 
   </UserControl.Styles>
 
+  <Grid>
   <Grid ColumnDefinitions="240,*">
     <Grid.Background>
       <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
@@ -466,30 +441,26 @@
             <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
               <TextBlock Classes="label" Text="File to pack" Margin="2,0,0,0"
                          VerticalAlignment="Center"
-                         IsVisible="{Binding #SourceModeToggle.IsChecked, Converter={x:Static BoolConverters.Not}}"/>
+                         IsVisible="{Binding !IsFolderMode}"/>
               <TextBlock Classes="label" Text="Folder to pack" Margin="2,0,0,0"
                          VerticalAlignment="Center"
-                         IsVisible="{Binding #SourceModeToggle.IsChecked}"/>
+                         IsVisible="{Binding IsFolderMode}"/>
 
-              <ToggleButton x:Name="SourceModeToggle"
-                            Grid.Column="1"
-                            Classes="mode"
-                            ToolTip.Tip="Click to switch between file and folder">
-                <Border Background="{StaticResource Field}"
-                        BorderBrush="{StaticResource Line}"
-                        BorderThickness="1.5"
-                        CornerRadius="10"
-                        Padding="3">
-                  <Grid ColumnDefinitions="Auto,Auto">
-                    <Border Grid.Column="0" Classes="seg fileSeg">
-                      <TextBlock Text="File"/>
-                    </Border>
-                    <Border Grid.Column="1" Classes="seg folderSeg">
-                      <TextBlock Text="Folder"/>
-                    </Border>
-                  </Grid>
-                </Border>
-              </ToggleButton>
+              <Border Grid.Column="1"
+                      Background="{StaticResource Field}"
+                      BorderBrush="{StaticResource Line}"
+                      BorderThickness="1.5"
+                      CornerRadius="10"
+                      Padding="3">
+                <StackPanel Orientation="Horizontal">
+                  <Button Classes="seg" Content="File"
+                          Classes.active="{Binding !IsFolderMode}"
+                          Command="{Binding SetFileModeCommand}"/>
+                  <Button Classes="seg" Content="Folder"
+                          Classes.active="{Binding IsFolderMode}"
+                          Command="{Binding SetFolderModeCommand}"/>
+                </StackPanel>
+              </Border>
             </Grid>
 
             <Grid ColumnDefinitions="*,Auto">
@@ -505,11 +476,11 @@
                 <StackPanel Orientation="Horizontal" Spacing="9">
                   <!-- File icon -->
                   <Path Width="16" Height="16" Stretch="Uniform"
-                        IsVisible="{Binding #SourceModeToggle.IsChecked, Converter={x:Static BoolConverters.Not}}"
+                        IsVisible="{Binding !IsFolderMode}"
                         Data="M6,3 H14 L19,8 V21 H6 Z M14,3 V8 H19"/>
                   <!-- Folder icon -->
                   <Path Width="16" Height="16" Stretch="Uniform"
-                        IsVisible="{Binding #SourceModeToggle.IsChecked}"
+                        IsVisible="{Binding IsFolderMode}"
                         Data="M3,6 H10 L12,8.5 H21 V19 H3 Z"/>
                   <TextBlock Text="Browse" VerticalAlignment="Center"/>
                 </StackPanel>
@@ -556,11 +527,110 @@
                     Content="Pack it"
                     Margin="0,30,0,0"
                     Command="{Binding PackCommand}"/>
+            <Border x:Name="SystemMessage"
+                    Classes="alert"
+                    Classes.error="{Binding IsError}"
+                    Margin="0,16,0,0"
+                    IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+              <TextBlock Text="{Binding Message}"
+                         TextWrapping="Wrap"
+                         FontSize="13"
+                         FontWeight="Medium"/>
+            </Border>
 
           </StackPanel>
         </Border>
       </ScrollViewer>
 
     </Grid>
+  </Grid>
+
+  <!-- ============ STATUS BANNER OVERLAY ============ -->
+  <!-- Visible while compressing OR once success/failure is set. Covers the whole view. -->
+  <Grid x:Name="StatusOverlay">
+    <Grid.IsVisible>
+      <MultiBinding Converter="{x:Static BoolConverters.Or}">
+        <Binding Path="IsCompressing"/>
+        <Binding Path="IsSuccess"/>
+        <Binding Path="IsFailure"/>
+      </MultiBinding>
+    </Grid.IsVisible>
+
+    <!-- Dimmed backdrop (also blocks clicks on the screen behind) -->
+    <Border Background="#B3050912"/>
+
+    <!-- Banner card -->
+    <Border HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            MinWidth="340" MaxWidth="460"
+            Padding="34,30"
+            Background="{StaticResource Panel}"
+            BorderBrush="{StaticResource Line}"
+            BorderThickness="1"
+            CornerRadius="18"
+            BoxShadow="0 24 60 0 #99000000">
+      <StackPanel Spacing="18" HorizontalAlignment="Center">
+
+        <!-- In progress: spinner + text -->
+        <StackPanel Spacing="18" HorizontalAlignment="Center"
+                    IsVisible="{Binding IsCompressing}">
+          <Grid Width="48" Height="48" HorizontalAlignment="Center">
+            <Ellipse Stroke="{StaticResource Line}" StrokeThickness="4"/>
+            <Path Classes="spinner"
+                  Width="48" Height="48" Stretch="Uniform"
+                  RenderTransformOrigin="50%,50%"
+                  Stroke="{StaticResource Orange}"
+                  StrokeThickness="4"
+                  StrokeLineCap="Round"
+                  Data="M24,2 A22,22 0 0 1 46,24"/>
+          </Grid>
+          <TextBlock Text="Compressing…"
+                     Foreground="{StaticResource TextMain}"
+                     FontSize="18" FontWeight="SemiBold"
+                     HorizontalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- Success -->
+        <StackPanel Spacing="18" HorizontalAlignment="Center"
+                    IsVisible="{Binding IsSuccess}">
+          <Grid Width="56" Height="56" HorizontalAlignment="Center">
+            <Ellipse Fill="#1F3FBF73" Stroke="#3FBF73" StrokeThickness="2"/>
+            <Path Width="26" Height="26" Stretch="Uniform"
+                  Stroke="#3FBF73" StrokeThickness="3"
+                  StrokeLineCap="Round" StrokeJoin="Round"
+                  Data="M5,12.5 L10,17.5 L19,7"/>
+          </Grid>
+        </StackPanel>
+
+        <!-- Failure -->
+        <StackPanel Spacing="18" HorizontalAlignment="Center"
+                    IsVisible="{Binding IsFailure}">
+          <Grid Width="56" Height="56" HorizontalAlignment="Center">
+            <Ellipse Fill="#1FE5503F" Stroke="{StaticResource WarmRed}" StrokeThickness="2"/>
+            <Path Width="24" Height="24" Stretch="Uniform"
+                  Stroke="{StaticResource WarmRed}" StrokeThickness="3"
+                  StrokeLineCap="Round" StrokeJoin="Round"
+                  Data="M6,6 L18,18 M18,6 L6,18"/>
+          </Grid>
+        </StackPanel>
+
+        <!-- Custom message (shown for success / failure) -->
+        <TextBlock Text="{Binding BannerMessage}"
+                   Foreground="{StaticResource TextMain}"
+                   FontSize="16" FontWeight="Medium"
+                   TextWrapping="Wrap"
+                   TextAlignment="Center"
+                   HorizontalAlignment="Center">
+          <TextBlock.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.Or}">
+              <Binding Path="IsSuccess"/>
+              <Binding Path="IsFailure"/>
+            </MultiBinding>
+          </TextBlock.IsVisible>
+        </TextBlock>
+
+      </StackPanel>
+    </Border>
+  </Grid>
   </Grid>
 </UserControl>

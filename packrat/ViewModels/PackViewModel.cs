@@ -3,16 +3,20 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.Generic;
 using Models;
+using System.IO;
 
 
 
 public partial class PackViewModel : ViewModelBase
 {
     [ObservableProperty] private MainWindowViewModel _main;
+    [ObservableProperty] private bool isFolderMode;  
     [ObservableProperty] private string sourcePath;
     [ObservableProperty] private string outputFileName;
     [ObservableProperty] private string outputFolder;
     [ObservableProperty] private List<string> algorithms;
+    [ObservableProperty] private bool isError;
+    [ObservableProperty] private string message = "";
     [ObservableProperty] private string selectedAlgorithm;
     private compress _compress;
     
@@ -48,7 +52,65 @@ public partial class PackViewModel : ViewModelBase
     [RelayCommand]
     void Pack()
     {
-        _compress.compressfile()
+        if (!IsFolderMode)
+        {
+            long sf;
+            int sp = (int)_compress.GetTotalFreeSpace("/");
+            try
+            {
+                sf = new FileInfo(SourcePath).Length;
+            }
+            catch (IOException ex)
+            {
+                IsError = true;
+                Message = "file not found ! ";
+                return;
+            }
+            
+            if (sf > sp)
+            {
+                IsError = true;
+                Message = "not enough free space for new file ! ";
+                return;
+            }
+            int s =_compress.BROTLI(OutputFolder,SourcePath,outputFileName);
+            switch (s)
+            {
+                case 97 :
+                    IsErrorBanner = true;
+                    MessageBanner = " file not found ! ";
+                    return;
+                case 98:
+                    IsErrorBanner = true;
+                    MessageBanner = " file permission denied !";
+                    return;
+                case 99:
+                    IsErrorBanner = true;
+                    MessageBanner = " something went wrong ! ";
+                    return;
+                case 0 : 
+                    IsSuccessBanner = true;
+                    MessageBanner = " file compressed successfully ! ";
+                    
+            }
+            
+        }
+        
+        
+    }
+
+    [RelayCommand]
+    void SetFileMode()
+    {
+        IsFolderMode = false;
+        
+    }
+
+    [RelayCommand]
+    void SetFolderMode()
+    {
+        IsFolderMode = true;
+        
     }
 
     [RelayCommand]

@@ -4,7 +4,7 @@ using System.IO;
 using System;
 public class compress
 {
-    public int compressfile(string outputfolder, string path,string name , int mode)
+    public int BROTLI(string outputfolder, string path,string name )
     {
         byte[] bytes = File.ReadAllBytes(path);
         if (bytes == null) return 97;
@@ -31,4 +31,20 @@ public class compress
 
 
     }
+    // Source - https://stackoverflow.com/a/6815482
+// Posted by erez dan, modified by community. See post 'Timeline' for change history
+// Retrieved 2026-12-17, License - CC BY-SA 4.0
+
+    public  long GetTotalFreeSpace(string driveName)
+    {
+        foreach (DriveInfo drive in DriveInfo.GetDrives())
+        {
+            if (drive.IsReady && drive.Name == driveName)
+            {
+                return drive.TotalFreeSpace;
+            }
+        }
+        return -1;
+    }
+
 }
