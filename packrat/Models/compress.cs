@@ -51,14 +51,14 @@ public class compress
             string outPath = Path.Combine(outputfolder,
                 name.EndsWith(".tar.br") ? name : name + ".tar.br");
 
-            using var input = File.OpenRead(path);
             using var output = File.Create(outPath);
             using var brotli = new BrotliStream(output, CompressionLevel.Optimal);
             TarFile.CreateFromDirectory(path,brotli,includeBaseDirectory:true);
 
         }
-        catch (UnauthorizedAccessException)
+        catch (UnauthorizedAccessException ex)
         {
+            Console.WriteLine($"PERMISSION: {ex.Message}");
             return 98;
         }
         catch (FileNotFoundException)
