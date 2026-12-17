@@ -1,3 +1,5 @@
+using System;
+
 namespace packrat.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -66,13 +68,14 @@ public partial class PackViewModel : ViewModelBase
         if (!IsFolderMode)
         {
             long sf;
-            int sp = (int)_compress.GetTotalFreeSpace("/");
+            long sp = _compress.GetTotalFreeSpace("/");
             try
             {
                 sf = new FileInfo(SourcePath).Length;
             }
             catch (IOException ex)
             {
+                Console.WriteLine($"[{SourcePath}] -> {ex.GetType().Name}: {ex.Message}");
                 IsError = true;
                 Message = "file not found ! ";
                 return;
@@ -82,6 +85,7 @@ public partial class PackViewModel : ViewModelBase
             {
                 IsError = true;
                 Message = "not enough free space for new file ! ";
+                Console.WriteLine(sp);
                 return;
             }
 

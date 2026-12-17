@@ -4,33 +4,41 @@ using System.IO;
 using System;
 public class compress
 {
-    public int BROTLI(string outputfolder, string path,string name )
+    public int BROTLI(string outputfolder, string path, string name)
     {
-        byte[] bytes = File.ReadAllBytes(path);
-        if (bytes == null) return 97;
-        try 
+        try
         {
-            using var fs = File.Create(Path.Combine(path, name));
-            using var brotli = new BrotliStream(fs, CompressionLevel.Optimal);
-            brotli.Write(bytes, 0, bytes.Length);
+            if (!File.Exists(path)) return 97;
+
+            Directory.CreateDirectory(outputfolder);
+            string outPath = Path.Combine(outputfolder,
+                name.EndsWith(".br") ? name : name + ".br");
+
+            using var input = File.OpenRead(path);
+            using var output = File.Create(outPath);
+            using var brotli = new BrotliStream(output, CompressionLevel.Optimal);
+            input.CopyTo(brotli);
         }
-        catch (IOException ex)
-        {
-            return 97;
-        }
-        catch (UnauthorizedAccessException ex)
+        catch (UnauthorizedAccessException)
         {
             return 98;
         }
-        catch (Exception ex)
+        catch (FileNotFoundException)
+        {
+            return 97;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return 97;
+        }
+        catch (Exception)
         {
             return 99;
         }
 
         return 0;
-
-
     }
+    
     // Source - https://stackoverflow.com/a/6815482
 // Posted by erez dan, modified by community. See post 'Timeline' for change history
 // Retrieved 2026-12-17, License - CC BY-SA 4.0
