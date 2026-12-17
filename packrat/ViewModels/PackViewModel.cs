@@ -165,11 +165,12 @@ public partial class PackViewModel : ViewModelBase
         
     }
     [RelayCommand]
-    private void CloseBanner()
+    private async Task CloseBanner()
     {
         IsSuccess = false;
         IsFailure = false;
         BannerMessage = null;
+        await _main.client.record_that_shi(_main.SECRET_KEY);
     }
     [RelayCommand]
     void SetFileMode()
@@ -182,6 +183,12 @@ public partial class PackViewModel : ViewModelBase
     void SetFolderMode()
     {
         IsFolderMode = true;
+        
+    }
+    [RelayCommand]
+    void SaveAndClose()
+    {
+        
         
     }
 

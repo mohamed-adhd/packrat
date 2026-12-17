@@ -629,22 +629,34 @@
           </TextBlock.IsVisible>
         </TextBlock>
 
-        <!-- Close button (only once compression has finished) -->
-        <Button x:Name="CloseBannerButton"
-                Classes="primary"
-                Content="Close"
-                HorizontalAlignment="Center"
-                MinWidth="140"
-                MinHeight="44"
-                Margin="0,6,0,0"
-                Command="{Binding CloseBannerCommand}">
-          <Button.IsVisible>
+        <!-- Buttons (only once compression has finished) -->
+        <StackPanel Orientation="Horizontal" Spacing="12"
+                    HorizontalAlignment="Center" Margin="0,6,0,0">
+          <StackPanel.IsVisible>
             <MultiBinding Converter="{x:Static BoolConverters.Or}">
               <Binding Path="IsSuccess"/>
               <Binding Path="IsFailure"/>
             </MultiBinding>
-          </Button.IsVisible>
-        </Button>
+          </StackPanel.IsVisible>
+
+          <!-- Close: shown on success and failure -->
+          <Button x:Name="CloseBannerButton"
+                  Classes="browse"
+                  Content="Close"
+                  MinWidth="140"
+                  MinHeight="44"
+                  Command="{Binding CloseBannerCommand}"/>
+
+          <!-- Save and Close: success only -->
+          <Button x:Name="SaveAndCloseBannerButton"
+                  Classes="primary"
+                  Content="Save and Close"
+                  HorizontalAlignment="Center"
+                  MinWidth="160"
+                  MinHeight="44"
+                  IsVisible="{Binding IsSuccess}"
+                  Command="{Binding SaveAndCloseCommand}"/>
+        </StackPanel>
 
       </StackPanel>
     </Border>
