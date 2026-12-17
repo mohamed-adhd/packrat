@@ -8,11 +8,11 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using System.Net;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-
-
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 
 
 
@@ -49,6 +49,8 @@ var raw = Environment.GetEnvironmentVariable("CON_STRING");
 builder.Services.AddSingleton(NpgsqlDataSource.Create(ToNpgsql(raw)));
 
 var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapGet("/", () =>
 {
     var path = Path.Combine(AppContext.BaseDirectory, "wwwroot", "index.html");
@@ -250,30 +252,26 @@ app.MapPost("/register", async (RegisterRequest body, NpgsqlDataSource db) =>
 
 
 
-app.MapPost("/recordit", async (recordit body, NpgsqlDataSource db) =>
+app.MapPost("/recordit", async (HttpContext context, NpgsqlDataSource db) =>
 {
-    await using var cmd = db.CreateCommand("SELECT COUNT(*) FROM users WHERE email = $1");
-    cmd.Parameters.AddWithValue(body.email);
-    var count = (long)(await cmd.ExecuteScalarAsync())!;
-    if (count!=0){
-        return Results.Ok(new { code=101});
-    }
+    var email = context.User.FindFirst(ClaimTypes.Email)?.Value;
 
+    if (string.IsNullOrEmpty(email))
+        return Results.Unauthorized();
 
-    await using var cmdo = db.CreateCommand("INSERT INTO users (name,aftername,email,password,creation_date) VALUES($1,$2,$3,$4,CURRENT_DATE) RETURNING *;");
-    cmdo.Parameters.AddWithValue(body.name);
-    cmdo.Parameters.AddWithValue(body.aftername);
-    cmdo.Parameters.AddWithValue(body.email);
-    cmdo.Parameters.AddWithValue(body.password);
-    var rows = await cmdo.ExecuteNonQueryAsync();   
-    if (rows == 1)
-    {
-        await returnnsend(db, body.email);
-        
-        return Results.Ok(new { code = 100 });
-    }
-    return Results.Ok(new { code = 99 });
-});
+    var exp = context.User.FindFirst("exp")?.Value;
+
+    await using var cmdo = db.CreateCommand(
+        "UPDATE users SET packs = packs + 1 WHERE email = $1;"
+    );
+
+    cmdo.Parameters.AddWithValue(email);
+
+    await cmdo.ExecuteNonQueryAsync();
+
+    return Results.Ok(new { code = 100 });
+
+}).RequireAuthorization();
 
 
 
@@ -415,9 +413,9 @@ static string ToNpgsql(string url)
 
 
 
+
+record RegisterRequest(string name,string aftername,string email, string password);
 public record LoginResponse(int code, string? token = null);
 record LoginRequest(string email, string password);
 record recordit(string key);
 record TokenRequest(string hash);
-wwwrecord RegisterRequest(string name,string aftername,string email, string password);
-
