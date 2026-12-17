@@ -140,6 +140,37 @@
       <Setter Property="Foreground" Value="{StaticResource Ink}"/>
     </Style>
 
+
+    <!-- Cards -->
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{StaticResource Panel}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="18"/>
+      <Setter Property="BoxShadow" Value="0 16 40 0 #44000000"/>
+    </Style>
+
+    <!-- Small caps label -->
+    <Style Selector="TextBlock.eyebrow">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="LetterSpacing" Value="1.5"/>
+    </Style>
+
+    <!-- Stat card icon -->
+    <Style Selector="Path.staticon">
+      <Setter Property="Width" Value="20"/>
+      <Setter Property="Height" Value="20"/>
+      <Setter Property="Stretch" Value="Uniform"/>
+      <Setter Property="Stroke" Value="{StaticResource Orange}"/>
+      <Setter Property="StrokeThickness" Value="1.8"/>
+      <Setter Property="StrokeLineCap" Value="Round"/>
+      <Setter Property="StrokeJoin" Value="Round"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
   </UserControl.Styles>
 
   <Grid ColumnDefinitions="240,*">
@@ -213,6 +244,16 @@
     <!-- ============ MAIN AREA ============ -->
     <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
 
+      <!-- Soft warm glow behind the content -->
+      <Border Grid.RowSpan="3" IsHitTestVisible="False">
+        <Border.Background>
+          <RadialGradientBrush Center="50%,42%" RadiusX="60%" RadiusY="60%">
+            <GradientStop Color="#16EE8A3C" Offset="0"/>
+            <GradientStop Color="#00EE8A3C" Offset="1"/>
+          </RadialGradientBrush>
+        </Border.Background>
+      </Border>
+
       <!-- Top bar -->
       <StackPanel Grid.Row="0"
                   Orientation="Horizontal"
@@ -237,92 +278,159 @@
       </StackPanel>
 
       <!-- Center content -->
-      <Grid Grid.Row="1" Margin="32,0">
+      <StackPanel Grid.Row="1"
+                  MaxWidth="780"
+                  Margin="40,0"
+                  VerticalAlignment="Center"
+                  Spacing="28">
 
-        <!-- Welcome -->
-        <TextBlock Text="Welcome back"
-                   Foreground="{StaticResource TextMain}"
-                   FontSize="48"
-                   FontWeight="Bold"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"/>
+        <!-- Greeting -->
+        <StackPanel Spacing="6">
+          <TextBlock Text="GOOD TO SEE YOU"
+                     Foreground="{StaticResource Orange}"
+                     FontSize="12"
+                     FontWeight="SemiBold"
+                     LetterSpacing="2"/>
+          <TextBlock Text="Welcome back"
+                     Foreground="{StaticResource TextMain}"
+                     FontSize="44"
+                     FontWeight="Bold"/>
+          <TextBlock Text="Here's how your packing is going today."
+                     Foreground="{StaticResource Muted}"
+                     FontSize="16"/>
+        </StackPanel>
 
-        <!-- Arc gauge card (left, vertically centered) -->
-        <Border Width="288"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Center"
-                Background="{StaticResource Panel}"
-                BorderBrush="{StaticResource Line}"
-                BorderThickness="1"
-                CornerRadius="18"
-                Padding="24,26,24,22"
-                BoxShadow="0 20 50 0 #55000000">
+        <!-- Dashboard row -->
+        <Grid ColumnDefinitions="300,*">
 
-          <StackPanel Spacing="14">
+          <!-- Arc gauge card -->
+          <Border Grid.Column="0"
+                  Classes="card"
+                  Padding="24,24,24,20">
+            <StackPanel Spacing="12">
 
-            <TextBlock Text="PROGRESS"
-                       Foreground="{StaticResource Muted}"
-                       FontSize="12"
-                       FontWeight="SemiBold"
-                       LetterSpacing="1.5"/>
+              <TextBlock Text="PROGRESS" Classes="eyebrow"/>
 
-            <!-- Half arc, opening faces down -->
-            <Grid Height="150">
-              <!-- Track -->
-              <Arc Width="240" Height="240"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Top"
-                   StartAngle="180" SweepAngle="180"
-                   Stroke="{StaticResource Track}"
-                   StrokeThickness="18"
-                   StrokeLineCap="Round"/>
-              <!-- Fill: SweepAngle = percent x 1.8 (72% shown) -->
-              <Arc x:Name="ProgressArc"
-                   Width="240" Height="240"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Top"
-                   StartAngle="180" SweepAngle="129.6"
-                   Stroke="{StaticResource WarmRed}"
-                   StrokeThickness="18"
-                   StrokeLineCap="Round"/>
+              <!-- Half arc, opening faces down -->
+              <Grid Height="150">
+                <Arc Width="240" Height="240"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Top"
+                     StartAngle="180" SweepAngle="180"
+                     Stroke="{StaticResource Track}"
+                     StrokeThickness="18"
+                     StrokeLineCap="Round"/>
+                <!-- Fill: SweepAngle = percent x 1.8 (72% shown) -->
+                <Arc x:Name="ProgressArc"
+                     Width="240" Height="240"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Top"
+                     StartAngle="180" SweepAngle="129.6"
+                     Stroke="{StaticResource WarmRed}"
+                     StrokeThickness="18"
+                     StrokeLineCap="Round"/>
 
-              <TextBlock x:Name="PercentText"
-                         Text="72%"
-                         Foreground="{StaticResource TextMain}"
-                         FontSize="42"
-                         FontWeight="Bold"
-                         HorizontalAlignment="Center"
-                         VerticalAlignment="Bottom"
-                         Margin="0,0,0,12"/>
+                <TextBlock x:Name="PercentText"
+                           Text="72%"
+                           Foreground="{StaticResource TextMain}"
+                           FontSize="40"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Bottom"
+                           Margin="0,0,0,12"/>
 
-              <TextBlock Text="0"
-                         Foreground="{StaticResource Muted}"
-                         FontSize="12"
-                         HorizontalAlignment="Left"
-                         VerticalAlignment="Bottom"
-                         Margin="3,0,0,0"/>
-              <TextBlock Text="100"
-                         Foreground="{StaticResource Muted}"
-                         FontSize="12"
-                         HorizontalAlignment="Right"
-                         VerticalAlignment="Bottom"
-                         Margin="0,0,0,0"/>
-            </Grid>
+                <TextBlock Text="0"
+                           Foreground="{StaticResource Muted}"
+                           FontSize="12"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Bottom"
+                           Margin="3,0,0,0"/>
+                <TextBlock Text="100"
+                           Foreground="{StaticResource Muted}"
+                           FontSize="12"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Bottom"/>
+              </Grid>
 
-          </StackPanel>
-        </Border>
+            </StackPanel>
+          </Border>
 
-      </Grid>
+          <!-- Stat cards -->
+          <Grid Grid.Column="1" Margin="20,0,0,0" RowDefinitions="*,*">
 
-      <!-- Bottom center button -->
-      <Button x:Name="PackButton"
-              Grid.Row="2"
-              Classes="primary"
-              Content="Pack something?"
-              Width="300"
-              HorizontalAlignment="Center"
-              Margin="0,0,0,56"
-              Command="{Binding switchpackCommand}"/>
+            <Border Grid.Row="0" Classes="card" Padding="22,0" Margin="0,0,0,10">
+              <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+                <Border Width="46" Height="46" CornerRadius="13" Background="#22EE8A3C">
+                  <!-- Box -->
+                  <Path Classes="staticon"
+                        Data="M3,8 L12,3 L21,8 V17 L12,22 L3,17 Z M3,8 L12,13 L21,8 M12,13 V22"/>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="ITEMS PACKED" Classes="eyebrow"/>
+                  <TextBlock x:Name="PackedText"
+                             Text="36"
+                             Foreground="{StaticResource TextMain}"
+                             FontSize="28"
+                             FontWeight="Bold"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Classes="card" Padding="22,0" Margin="0,10,0,0">
+              <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+                <Border Width="46" Height="46" CornerRadius="13" Background="#22EE8A3C">
+                  <!-- Bolt -->
+                  <Path Classes="staticon"
+                        Data="M13,3 L5,14 H12 L11,21 L19,10 H12 Z"/>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="DAY STREAK" Classes="eyebrow"/>
+                  <TextBlock x:Name="StreakText"
+                             Text="5 days"
+                             Foreground="{StaticResource TextMain}"
+                             FontSize="28"
+                             FontWeight="Bold"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+
+          </Grid>
+        </Grid>
+      </StackPanel>
+
+      <!-- Bottom: quote of the day + button -->
+      <StackPanel Grid.Row="2"
+                  HorizontalAlignment="Center"
+                  Margin="40,0,40,44"
+                  Spacing="0">
+
+        <StackPanel MaxWidth="560" Spacing="8" Margin="0,0,0,30">
+          <TextBlock Text="QUOTE OF THE DAY"
+                     Classes="eyebrow"
+                     HorizontalAlignment="Center"/>
+          <TextBlock x:Name="QuoteText"
+                     Text="“Well begun is half done.”"
+                     Foreground="{StaticResource TextMain}"
+                     Opacity="0.92"
+                     FontSize="19"
+                     FontStyle="Italic"
+                     TextAlignment="Center"
+                     TextWrapping="Wrap"/>
+          <TextBlock x:Name="QuoteAuthor"
+                     Text="— Aristotle"
+                     Foreground="{StaticResource Orange}"
+                     FontSize="13"
+                     FontWeight="SemiBold"
+                     HorizontalAlignment="Center"/>
+        </StackPanel>
+
+        <Button x:Name="PackButton"
+                Classes="primary"
+                Content="Pack something?"
+                Width="300"
+                HorizontalAlignment="Center"
+                Command="{Binding switchpackCommand}"/>
+      </StackPanel>
 
     </Grid>
   </Grid>
