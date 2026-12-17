@@ -1,10 +1,11 @@
 using System;
-
+using System.Linq;
 namespace packrat.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.Generic;
 using Models;
+using System.Formats.Tar;
 using System.IO;
 using System.Threading.Tasks;
 using Avalonia;
@@ -63,7 +64,7 @@ public partial class PackViewModel : ViewModelBase
     
 
     [RelayCommand]
-    void Pack()
+    async Task Pack()
     {
         if (!IsFolderMode)
         {
@@ -90,7 +91,7 @@ public partial class PackViewModel : ViewModelBase
             }
 
             IsCompressing = true;
-            int s =_compress.BROTLI(OutputFolder,SourcePath,OutputFileName);
+            int s = await Task.Run(() => _compress.BROTLI(OutputFolder,SourcePath,OutputFileName));
             switch (s)
             {
                 case 97 :
@@ -115,6 +116,49 @@ public partial class PackViewModel : ViewModelBase
                     return;
                     
             }
+            
+        }
+        else
+        {
+            long size = new DirectoryInfo(SourcePath)
+                .EnumerateFiles("*", SearchOption.AllDirectories)
+                .Sum(file => file.Length); 
+            long sp = _compress.GetTotalFreeSpace("/");
+            if (size > sp)
+            {
+                IsError = true;
+                Message = "not enough free space for new file ! ";
+                Console.WriteLine(sp);
+                return;
+            }
+            IsCompressing = true;
+            int s = await Task.Run(() => _compress.BROTLI_FOLDER(OutputFolder,SourcePath,OutputFileName));
+            switch (s)
+            {
+                case 97 :
+                    IsCompressing = false;
+                    IsFailure = true;
+                    BannerMessage = " file not found ! ";
+                    return;
+                case 98:
+                    IsCompressing = false;
+                    IsFailure = true;
+                    BannerMessage = " file permission denied !";
+                    return;
+                case 99:
+                    IsCompressing = false;
+                    IsFailure = true;
+                    BannerMessage = " something went wrong ! ";
+                    return;
+                case 0 :
+                    IsCompressing = false;
+                    IsSuccess = true;
+                    BannerMessage = " file compressed successfully ! ";
+                    return;
+                    
+            }
+
+            
             
         }
         
