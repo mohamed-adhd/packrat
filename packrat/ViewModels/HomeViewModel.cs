@@ -7,10 +7,13 @@ using CommunityToolkit.Mvvm.ComponentModel;
 public partial class HomeViewModel : ViewModelBase
 {
     private readonly MainWindowViewModel _main;
+    [ObservableProperty] private int packscounter;
 
     public HomeViewModel(MainWindowViewModel cur)
     {   
         _main=cur;
+        Packscounter = _main.Packs;
+
     }
 
     [RelayCommand]

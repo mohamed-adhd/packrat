@@ -368,7 +368,7 @@
                 <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center" Spacing="2">
                   <TextBlock Text="ITEMS PACKED" Classes="eyebrow"/>
                   <TextBlock x:Name="PackedText"
-                             Text="36"
+                             Text="{Binding Packscounter}"
                              Foreground="{StaticResource TextMain}"
                              FontSize="28"
                              FontWeight="Bold"/>

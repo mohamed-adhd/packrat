@@ -91,7 +91,14 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
             var secret = Environment.GetEnvironmentVariable("SECRET_KEY")!;
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));  
             var token = new JwtSecurityToken(claims: new[] { new Claim(ClaimTypes.Email, body.email) },expires: DateTime.UtcNow.AddHours(1),signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
-            return Results.Ok(new LoginResponse(100, new JwtSecurityTokenHandler().WriteToken(token)));
+            await using var cmdzz = db.CreateCommand("SELECT packs FROM users WHERE email = $1");
+            cmdzz.Parameters.AddWithValue(body.email);
+            
+            
+            
+            
+            var fytb = await cmdzz.ExecuteScalarAsync();
+            return Results.Ok(new LoginResponse(100, new JwtSecurityTokenHandler().WriteToken(token),fytb));
         }
 
     }
@@ -415,7 +422,7 @@ static string ToNpgsql(string url)
 
 
 record RegisterRequest(string name,string aftername,string email, string password);
-public record LoginResponse(int code, string? token = null);
+public record LoginResponse(int code, string? token = null, int? paks = null);
 record LoginRequest(string email, string password);
 record recordit(string key);
 record TokenRequest(string hash);

@@ -8,6 +8,7 @@ public partial class MainWindowViewModel : ViewModelBase
 {
     [ObservableProperty] private ViewModelBase? current_page;
     [ObservableProperty] private string email = "";
+    [ObservableProperty] private int packs;
     [ObservableProperty] private string password = "";
     [ObservableProperty] private bool isError;
     [ObservableProperty] private string message = "";
@@ -26,6 +27,7 @@ public partial class MainWindowViewModel : ViewModelBase
         if (x.code == 100)
         {
             SECRET_KEY = x.token;
+            Packs = x.paks;
             Current_page = new HomeViewModel(this);
         }else if (x.code == 99)
         {

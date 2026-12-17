@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using System.Net.Http.Headers;
 public record creds(string email, string password);
 
-public record loginres(int code,string token);
+public record loginres(int code,string token,int paks);
 public record regcreds(string email, string password,string name, string aftername);
 
 public record keyreg(string key);
@@ -23,7 +23,7 @@ public class ApiClient
         if (!response.IsSuccessStatusCode)
             return null;
         var result = await response.Content.ReadFromJsonAsync<loginres>();
-        //Console.WriteLine("NIGGA WE GOT"+result.token);
+        Console.WriteLine("NIGGA WE GOT"+result.paks);
         return result;
     }
     public async Task<int> register(string email, string password,string name,string aftername)
