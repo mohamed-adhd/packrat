@@ -1,6 +1,6 @@
 namespace packrat.Models;
 
-public class LZ77
+public class compress
 {
     
 }

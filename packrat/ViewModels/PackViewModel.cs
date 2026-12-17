@@ -3,6 +3,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.Generic;
 
+
+
+
 public partial class PackViewModel : ViewModelBase
 {
     [ObservableProperty] private MainWindowViewModel _main;
@@ -17,7 +20,7 @@ public partial class PackViewModel : ViewModelBase
     public PackViewModel(MainWindowViewModel m)
     {
         _main =m;
-        Algorithms = ["RLE", "LZ77", "Huffman", "lossy quantizer"];
+        Algorithms = ["Brotli (Best)", "Zstd (Balanced)", "LZ4 (Fast)"];
     }
     [RelayCommand]
     public void homeswitch()

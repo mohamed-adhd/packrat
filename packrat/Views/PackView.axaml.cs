@@ -26,10 +26,20 @@ public partial class PackView : UserControl
     {
         var topLevel = TopLevel.GetTopLevel(this);
         if (topLevel is null) return;
-        var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        if (SourceModeToggle.IsChecked == false)
         {
-            Title = "Choose a file",
-            AllowMultiple = false
-        });
+            var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Choose a file",
+                AllowMultiple = false
+            });
+        }else
+        {
+            var files = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            {
+                Title = "Choose a folder",
+                AllowMultiple = false
+            });   
+        }
     }
 }
