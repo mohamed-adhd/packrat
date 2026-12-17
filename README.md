@@ -3,9 +3,8 @@ Cross-platform desktop archiving client (C# / Avalonia MVVM) with multi-algorith
 
 
 - algorithms that ll be implemented : 
-- Simple lossy quantizer
-- Huffman-only compressor
-- LZ77 
-- RLE
+- Brotli
+- Zstd 
+- LZ4
 
 repo state : in progress
