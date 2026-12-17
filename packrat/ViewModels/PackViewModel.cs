@@ -2,7 +2,7 @@ namespace packrat.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.Generic;
-
+using Models;
 
 
 
@@ -14,7 +14,7 @@ public partial class PackViewModel : ViewModelBase
     [ObservableProperty] private string outputFolder;
     [ObservableProperty] private List<string> algorithms;
     [ObservableProperty] private string selectedAlgorithm;
-    
+    private compress _compress;
     
 
     public PackViewModel(MainWindowViewModel m)
@@ -48,7 +48,7 @@ public partial class PackViewModel : ViewModelBase
     [RelayCommand]
     void Pack()
     {
-        
+        _compress.compressfile()
     }
 
     [RelayCommand]
