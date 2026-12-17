@@ -629,6 +629,23 @@
           </TextBlock.IsVisible>
         </TextBlock>
 
+        <!-- Close button (only once compression has finished) -->
+        <Button x:Name="CloseBannerButton"
+                Classes="primary"
+                Content="Close"
+                HorizontalAlignment="Center"
+                MinWidth="140"
+                MinHeight="44"
+                Margin="0,6,0,0"
+                Command="{Binding CloseBannerCommand}">
+          <Button.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.Or}">
+              <Binding Path="IsSuccess"/>
+              <Binding Path="IsFailure"/>
+            </MultiBinding>
+          </Button.IsVisible>
+        </Button>
+
       </StackPanel>
     </Border>
   </Grid>

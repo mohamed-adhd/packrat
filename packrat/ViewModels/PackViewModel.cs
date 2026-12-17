@@ -18,6 +18,10 @@ public partial class PackViewModel : ViewModelBase
     [ObservableProperty] private bool isError;
     [ObservableProperty] private string message = "";
     [ObservableProperty] private string selectedAlgorithm;
+    [ObservableProperty] private bool _isCompressing;
+    [ObservableProperty] private bool _isSuccess;
+    [ObservableProperty] private bool _isFailure;
+    [ObservableProperty] private string? _bannerMessage;
     private compress _compress;
     
 
@@ -73,24 +77,31 @@ public partial class PackViewModel : ViewModelBase
                 Message = "not enough free space for new file ! ";
                 return;
             }
-            int s =_compress.BROTLI(OutputFolder,SourcePath,outputFileName);
+
+            IsCompressing = true;
+            int s =_compress.BROTLI(OutputFolder,SourcePath,OutputFileName);
             switch (s)
             {
                 case 97 :
-                    IsErrorBanner = true;
-                    MessageBanner = " file not found ! ";
+                    IsCompressing = false;
+                    IsFailure = true;
+                    BannerMessage = " file not found ! ";
                     return;
                 case 98:
-                    IsErrorBanner = true;
-                    MessageBanner = " file permission denied !";
+                    IsCompressing = false;
+                    IsFailure = true;
+                    BannerMessage = " file permission denied !";
                     return;
                 case 99:
-                    IsErrorBanner = true;
-                    MessageBanner = " something went wrong ! ";
+                    IsCompressing = false;
+                    IsFailure = true;
+                    BannerMessage = " something went wrong ! ";
                     return;
-                case 0 : 
-                    IsSuccessBanner = true;
-                    MessageBanner = " file compressed successfully ! ";
+                case 0 :
+                    IsCompressing = false;
+                    IsSuccess = true;
+                    BannerMessage = " file compressed successfully ! ";
+                    return;
                     
             }
             
@@ -98,7 +109,13 @@ public partial class PackViewModel : ViewModelBase
         
         
     }
-
+    [RelayCommand]
+    private void CloseBanner()
+    {
+        IsSuccess = false;
+        IsFailure = false;
+        BannerMessage = null;
+    }
     [RelayCommand]
     void SetFileMode()
     {
