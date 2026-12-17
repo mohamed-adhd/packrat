@@ -8,14 +8,40 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using System.Net;
-
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 
 
 
 
 var builder = WebApplication.CreateSlimBuilder(args);
+var secret = Environment.GetEnvironmentVariable("SECRET_KEY")!;
 
+var key = new SymmetricSecurityKey(
+    Encoding.UTF8.GetBytes(secret)
+);
+
+builder.Services
+    .AddAuthentication("Bearer")
+    .AddJwtBearer("Bearer", options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = key,
+
+            ValidateLifetime = true,
+
+            ValidateIssuer = false,
+            ValidateAudience = false,
+
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
@@ -223,6 +249,58 @@ app.MapPost("/register", async (RegisterRequest body, NpgsqlDataSource db) =>
 
 
 
+
+app.MapPost("/recordit", async (recordit body, NpgsqlDataSource db) =>
+{
+    await using var cmd = db.CreateCommand("SELECT COUNT(*) FROM users WHERE email = $1");
+    cmd.Parameters.AddWithValue(body.email);
+    var count = (long)(await cmd.ExecuteScalarAsync())!;
+    if (count!=0){
+        return Results.Ok(new { code=101});
+    }
+
+
+    await using var cmdo = db.CreateCommand("INSERT INTO users (name,aftername,email,password,creation_date) VALUES($1,$2,$3,$4,CURRENT_DATE) RETURNING *;");
+    cmdo.Parameters.AddWithValue(body.name);
+    cmdo.Parameters.AddWithValue(body.aftername);
+    cmdo.Parameters.AddWithValue(body.email);
+    cmdo.Parameters.AddWithValue(body.password);
+    var rows = await cmdo.ExecuteNonQueryAsync();   
+    if (rows == 1)
+    {
+        await returnnsend(db, body.email);
+        
+        return Results.Ok(new { code = 100 });
+    }
+    return Results.Ok(new { code = 99 });
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 //god forgive me for the monstrocity i m about to write
 
 
@@ -339,5 +417,7 @@ static string ToNpgsql(string url)
 
 public record LoginResponse(int code, string? token = null);
 record LoginRequest(string email, string password);
+record recordit(string key);
 record TokenRequest(string hash);
-record RegisterRequest(string name,string aftername,string email, string password);
+wwwrecord RegisterRequest(string name,string aftername,string email, string password);
+

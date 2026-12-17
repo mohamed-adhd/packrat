@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System;
 using System.Threading.Tasks;
+using System.Net.Http.Headers;
 public record creds(string email, string password);
 
 public record loginres(int code,string token);
@@ -35,6 +36,7 @@ public class ApiClient
     
     public async Task<bool> record_that_shi(string key)
     {
+        _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", key);
         var response = await _http.PostAsJsonAsync("/recordit", new keyreg(key));
         var result = await response.Content.ReadFromJsonAsync<res>();
         return result.pass;
