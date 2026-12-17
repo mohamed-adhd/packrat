@@ -4,8 +4,14 @@ using CommunityToolkit.Mvvm.Input;
 using System.Collections.Generic;
 using Models;
 using System.IO;
-
-
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Platform.Storage;
+using CommunityToolkit.Mvvm.Input;
+using Avalonia.Platform.Storage;
+using Avalonia.Controls;
 
 public partial class PackViewModel : ViewModelBase
 {
@@ -28,6 +34,7 @@ public partial class PackViewModel : ViewModelBase
     public PackViewModel(MainWindowViewModel m)
     {
         _main =m;
+        _compress = new compress();
         Algorithms = ["Brotli (Best)", "Zstd (Balanced)", "LZ4 (Fast)"];
     }
     [RelayCommand]
@@ -130,10 +137,60 @@ public partial class PackViewModel : ViewModelBase
         
     }
 
-    [RelayCommand]
-    void BrowseFolder()
+
+    private static TopLevel? GetTopLevel()
     {
-        
+        var lifetime = Application.Current?.ApplicationLifetime;
+        if (lifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            return desktop.MainWindow;
+        if (lifetime is ISingleViewApplicationLifetime single && single.MainView is not null)
+            return TopLevel.GetTopLevel(single.MainView);
+        return null;
     }
+
+    [RelayCommand]
+    private async Task BrowseFile()
+    {
+        var topLevel = GetTopLevel();
+        if (topLevel is null) return;
+
+        if (!IsFolderMode)
+        {
+            var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Choose a file",
+                AllowMultiple = false
+            });
+            if (files.Count > 0)
+                SourcePath = files[0].TryGetLocalPath() ?? "";
+        }
+        else
+        {
+            var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            {
+                Title = "Choose a folder",
+                AllowMultiple = false
+            });
+            if (folders.Count > 0)
+                SourcePath = folders[0].TryGetLocalPath() ?? "";
+        }
+    }
+
+    [RelayCommand]
+    private async Task BrowseFolder()
+    {
+        var topLevel = GetTopLevel();
+        if (topLevel is null) return;
+
+        var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Choose the output folder",
+            AllowMultiple = false
+        });
+        if (folders.Count > 0)
+            OutputFolder = folders[0].TryGetLocalPath() ?? "";
+    }
+    
+
 
 }
