@@ -8,6 +8,7 @@ public record creds(string email, string password);
 public record loginres(int code,string token);
 public record regcreds(string email, string password,string name, string aftername);
 
+public record keyreg(string key);
 public record res(bool pass);
 public class ApiClient
 {
@@ -29,6 +30,14 @@ public class ApiClient
         var response = await _http.PostAsJsonAsync("/register", new regcreds(email, password,name,aftername));
         var result = await response.Content.ReadFromJsonAsync<loginres>();
         return result.code;
+
+    }
+    
+    public async Task<bool> record_that_shi(string key)
+    {
+        var response = await _http.PostAsJsonAsync("/recordit", new keyreg(key));
+        var result = await response.Content.ReadFromJsonAsync<res>();
+        return result.pass;
 
     }
 
