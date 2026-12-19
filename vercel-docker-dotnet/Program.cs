@@ -93,11 +93,17 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
             var token = new JwtSecurityToken(claims: new[] { new Claim(ClaimTypes.Email, body.email) },expires: DateTime.UtcNow.AddHours(1),signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
             await using var cmdzz = db.CreateCommand("SELECT packs FROM users WHERE email = $1");
             cmdzz.Parameters.AddWithValue(body.email);
-            
-            
-            
-            
             var fytb = await cmdzz.ExecuteScalarAsync();
+
+            await using var popo = db.CreateCommand("SELECT id,amount,SUM(amount) OVER (ORDER BY id) AS running_total FROM my_table WHERE email=$1 ;");
+            popo.Parameters.AddWithValue(body.email);
+            var fytb = await popo.ExecuteScalarAsync();
+
+
+
+
+
+
             return Results.Ok(new LoginResponse(100, new JwtSecurityTokenHandler().WriteToken(token),Convert.ToInt32(fytb)));
         }
 
@@ -293,7 +299,7 @@ app.MapPost("/wifedat", async (wifereg req,HttpContext context, NpgsqlDataSource
     if (string.IsNullOrEmpty(email))
         return Results.Unauthorized();
     var exp = context.User.FindFirst("exp")?.Value;
-    await using var cmdo = db.CreateCommand("INSERT INTO packs (name,email,size) VALUES($1,$2,$3) RETURNING *;");
+    await using var cmdo = db.CreateCommand("INSERT INTO packs (name,email,size,algo,source) VALUES($1,$2,$3,$4,$5) RETURNING *;");
     cmdo.Parameters.AddWithValue(req.name);
     cmdo.Parameters.AddWithValue(email);
     cmdo.Parameters.AddWithValue(req.size);
@@ -439,9 +445,9 @@ static string ToNpgsql(string url)
 
 
 
-record wifereg (string name, double size);
+record wifereg (string name, double size,string source);
 record RegisterRequest(string name,string aftername,string email, string password);
-public record LoginResponse(int code, string? token = null, int? paks = null);
+public record LoginResponse(int code, string? token = null, int? paks = null, double? total = null, string? best = null);
 record LoginRequest(string email, string password);
 record recordit(string key);
 record TokenRequest(string hash);
