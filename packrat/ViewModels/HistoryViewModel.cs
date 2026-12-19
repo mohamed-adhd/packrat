@@ -1,5 +1,5 @@
 using CommunityToolkit.Mvvm.Input;
-
+using System.Threading.Tasks;
 namespace packrat.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -42,6 +42,25 @@ public partial class HistoryViewModel : ViewModelBase
     {
             
         _main.GoHome();
+    }
+    [RelayCommand]
+    private async Task Download(HistoryItem item)
+    {
+       
+    }
+
+    [RelayCommand]
+    private async Task Upload(HistoryItem item)
+    {
+     
+        item.Uploaded = true;  
+    }
+
+    [RelayCommand]
+    private async Task Delete(HistoryItem item)
+    {
+   
+        Items.Remove(item);   
     }
     
     
