@@ -320,7 +320,7 @@ app.MapPost("/wifedat", async (wifereg req,HttpContext context, NpgsqlDataSource
 
 
 
-app.MapPost("/fetchhi", async (HttpContext context, NpgsqlDataSource db) =>
+app.MapGet("/fetchhi", async (HttpContext context, NpgsqlDataSource db) =>
 {
     var email = context.User.FindFirst(ClaimTypes.Email)?.Value;
     if (string.IsNullOrEmpty(email))
