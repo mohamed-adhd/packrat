@@ -188,8 +188,11 @@ public partial class PackViewModel : ViewModelBase
     [RelayCommand]
     void SaveAndClose()
     {
-        
-        
+        long sf = new FileInfo(OutputFolder+OutputFileName).Length;
+        double sizeMb = sf / (1024.0 * 1024.0);
+        _main.client.wifedat(_main.SECRET_KEY,OutputFileName, sizeMb);
+
+
     }
 
 
