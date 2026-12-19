@@ -38,7 +38,7 @@ public partial class PackViewModel : ViewModelBase
     {
         _main =m;
         _compress = new compress();
-        Algorithms = ["Brotli (Best)", "Zstd (Balanced)", "LZ4 (Fast)"];
+        Algorithms = ["Brotli", "Zstd", "LZ4"];
     }
     [RelayCommand]
     public void homeswitch()
@@ -90,8 +90,12 @@ public partial class PackViewModel : ViewModelBase
                 return;
             }
 
+            int s=5098;
             IsCompressing = true;
-            int s = await Task.Run(() => _compress.BROTLI(OutputFolder,SourcePath,OutputFileName));
+            if (SelectedAlgorithm == "Brotli")
+            {
+                s= await Task.Run(() => _compress.BROTLI(OutputFolder,SourcePath,OutputFileName));
+            }
             switch (s)
             {
                 case 97 :
@@ -132,7 +136,12 @@ public partial class PackViewModel : ViewModelBase
                 return;
             }
             IsCompressing = true;
-            int s = await Task.Run(() => _compress.BROTLI_FOLDER(OutputFolder,SourcePath,OutputFileName));
+            int s=5098;
+            if (SelectedAlgorithm == "Brotli")
+            {
+                s= await Task.Run(() => _compress.BROTLI_FOLDER(OutputFolder,SourcePath,OutputFileName));
+
+            }
             switch (s)
             {
                 case 97 :
@@ -188,19 +197,25 @@ public partial class PackViewModel : ViewModelBase
     [RelayCommand] 
     async Task  SaveAndClose()
     {
-        long sf;
-        if (!IsFolderMode) sf = new FileInfo(OutputFolder+OutputFileName+".br").Length;
-        else
+        long sf=0;
+        if (selectedAlgorithm == "Brotli")
         {
-            sf = new DirectoryInfo(OutputFolder+OutputFileName+".tar.br")
-                .EnumerateFiles("*", SearchOption.AllDirectories)
-                .Sum(file => file.Length); 
+            if (!IsFolderMode) sf = new FileInfo(OutputFolder+OutputFileName+".br").Length;
+            else
+            {
+                sf = new DirectoryInfo(OutputFolder+OutputFileName+".tar.br")
+                    .EnumerateFiles("*", SearchOption.AllDirectories)
+                    .Sum(file => file.Length); 
+            }
         }
         
         
         await _main.client.record_that_shi(_main.SECRET_KEY);
         double sizeMb = sf / (1024.0 * 1024.0);
         await _main.client.wifedat(_main.SECRET_KEY,OutputFileName, sizeMb);
+        IsSuccess = false;
+        IsFailure = false;
+        BannerMessage = null;
 
 
     }

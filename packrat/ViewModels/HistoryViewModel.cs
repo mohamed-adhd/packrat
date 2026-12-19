@@ -14,13 +14,15 @@ public partial class HistoryViewModel : ViewModelBase
     [ObservableProperty] private int packsDone;
     [ObservableProperty] private int totalminutes;
     [ObservableProperty] private int totalCompressed;
-    [ObservableProperty] private int totalHours;
+    [ObservableProperty] private string  mostusedalgo;
 
 
     public HistoryViewModel(MainWindowViewModel cur)
     {
         _main = cur;
+        packsDone = _main.Packs;
         
+
     }
 
     [RelayCommand]

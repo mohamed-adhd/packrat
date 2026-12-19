@@ -333,11 +333,10 @@
             <Border Width="28" Height="3" CornerRadius="2"
                     HorizontalAlignment="Left"
                     Background="{StaticResource Orange}"/>
-            <TextBlock Classes="statlabel" Text="TIME SPENT"/>
+            <TextBlock Classes="statlabel" Text="Most Used Algo"/>
             <StackPanel Orientation="Horizontal">
               <TextBlock Classes="statvalue"
-                         Text="{Binding TotalHours, StringFormat={}{0:0.#}}"/>
-              <TextBlock Classes="statunit" Text="hrs"/>
+                         Text="{Binding Mostusedalgo}"/>
             </StackPanel>
           </StackPanel>
         </Border>
