@@ -185,12 +185,22 @@ public partial class PackViewModel : ViewModelBase
         IsFolderMode = true;
         
     }
-    [RelayCommand]
-    void SaveAndClose()
+    [RelayCommand] 
+    async Task  SaveAndClose()
     {
-        long sf = new FileInfo(OutputFolder+OutputFileName).Length;
+        long sf;
+        if (!IsFolderMode) sf = new FileInfo(OutputFolder+OutputFileName+".br").Length;
+        else
+        {
+            sf = new DirectoryInfo(OutputFolder+OutputFileName+".tar.br")
+                .EnumerateFiles("*", SearchOption.AllDirectories)
+                .Sum(file => file.Length); 
+        }
+        
+        
+        await _main.client.record_that_shi(_main.SECRET_KEY);
         double sizeMb = sf / (1024.0 * 1024.0);
-        _main.client.wifedat(_main.SECRET_KEY,OutputFileName, sizeMb);
+        await _main.client.wifedat(_main.SECRET_KEY,OutputFileName, sizeMb);
 
 
     }

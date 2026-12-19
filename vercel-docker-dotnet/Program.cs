@@ -286,19 +286,17 @@ app.MapPost("/recordit", async (HttpContext context, NpgsqlDataSource db) =>
 
 
 
-app.MapPost("/wifedat", async (HttpContext context, NpgsqlDataSource db) =>
+app.MapPost("/wifedat", async (wifereg req,HttpContext context, NpgsqlDataSource db) =>
 {
     var email = context.User.FindFirst(ClaimTypes.Email)?.Value;
 
     if (string.IsNullOrEmpty(email))
         return Results.Unauthorized();
     var exp = context.User.FindFirst("exp")?.Value;
-
     await using var cmdo = db.CreateCommand("INSERT INTO packs (name,email,size) VALUES($1,$2,$3) RETURNING *;");
+    cmdo.Parameters.AddWithValue(req.name);
     cmdo.Parameters.AddWithValue(email);
-    cmdo.Parameters.AddWithValue(email);
-    cmdo.Parameters.AddWithValue(email);
-
+    cmdo.Parameters.AddWithValue(req.size);
     await cmdo.ExecuteNonQueryAsync();
 
     return Results.Ok(new { code = 100 });
@@ -441,7 +439,7 @@ static string ToNpgsql(string url)
 
 
 
-
+record wifereg (string name, double size);
 record RegisterRequest(string name,string aftername,string email, string password);
 public record LoginResponse(int code, string? token = null, int? paks = null);
 record LoginRequest(string email, string password);
