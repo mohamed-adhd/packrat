@@ -95,7 +95,7 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
             cmdzz.Parameters.AddWithValue(body.email);
             var fytb = await cmdzz.ExecuteScalarAsync();
 
-            await using var popo = db.CreateCommand("SELECT id,amount,SUM(amount) OVER (ORDER BY id) AS running_total FROM my_table WHERE email=$1 ;");
+            await using var popo = db.CreateCommand("SELECT id,amount,SUM(amount) OVER (ORDER BY id) AS running_total FROM packs WHERE email=$1 ;");
             popo.Parameters.AddWithValue(body.email);
             var mia = await popo.ExecuteScalarAsync();
 
@@ -106,7 +106,7 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
 
 
 
-            return Results.Ok(new LoginResponse(100, new JwtSecurityTokenHandler().WriteToken(token),Convert.ToInt32(fytb),mia,boi));
+            return Results.Ok(new LoginResponse(100, new JwtSecurityTokenHandler().WriteToken(token),Convert.ToInt32(fytb),(double)mia,(string)boi));
         }
 
     }
@@ -449,7 +449,7 @@ static string ToNpgsql(string url)
 
 
 
-record wifereg (string name, double size,string source);
+record wifereg (string name, double size,string source,string algo);
 record RegisterRequest(string name,string aftername,string email, string password);
 public record LoginResponse(int code, string? token = null, int? paks = null, double? total = null, string? best = null);
 record LoginRequest(string email, string password);
