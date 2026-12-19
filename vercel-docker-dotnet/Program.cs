@@ -320,6 +320,27 @@ app.MapPost("/wifedat", async (wifereg req,HttpContext context, NpgsqlDataSource
 
 
 
+app.MapPost("/fetchhi", async (wifereg req,HttpContext context, NpgsqlDataSource db) =>
+{
+    var email = context.User.FindFirst(ClaimTypes.Email)?.Value;
+
+    if (string.IsNullOrEmpty(email))
+        return Results.Unauthorized();
+    var exp = context.User.FindFirst("exp")?.Value;
+    await using var cmdo = db.CreateCommand("SELECT name,source,size,algo,status");
+    cmdo.Parameters.AddWithValue(req.name);
+    cmdo.Parameters.AddWithValue(email);
+    cmdo.Parameters.AddWithValue(req.size);
+    cmdo.Parameters.AddWithValue(req.algo);
+    cmdo.Parameters.AddWithValue(req.source);
+    await cmdo.ExecuteNonQueryAsync();
+
+    return Results.Ok(new { code = 100 });
+
+}).RequireAuthorization();
+
+
+
 
 
 

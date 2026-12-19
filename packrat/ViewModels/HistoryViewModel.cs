@@ -21,7 +21,7 @@ public partial class HistoryViewModel : ViewModelBase
         _main = cur;
         packsDone = _main.Packs;
         Mostusedalgo=_main.Mostusedalgo;
-        TotalCompressed = _main.Total;
+        TotalCompressed = _main.Total+" MB";
 
 
     }
