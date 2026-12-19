@@ -201,6 +201,53 @@
       <Setter Property="BorderThickness" Value="1"/>
     </Style>
 
+    <!-- Row action buttons (download / upload / delete) -->
+    <Style Selector="Button.rowbtn">
+      <Setter Property="Width" Value="34"/>
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.rowbtn /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Field}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="Button.rowbtn Path">
+      <Setter Property="Stroke" Value="{StaticResource TextMain}"/>
+      <Setter Property="StrokeThickness" Value="1.7"/>
+      <Setter Property="StrokeLineCap" Value="Round"/>
+      <Setter Property="StrokeJoin" Value="Round"/>
+    </Style>
+    <Style Selector="Button.rowbtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1E2B4B"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Orange}"/>
+    </Style>
+    <Style Selector="Button.rowbtn:pointerover Path">
+      <Setter Property="Stroke" Value="{StaticResource Orange}"/>
+    </Style>
+    <Style Selector="Button.rowbtn.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#2A1B2C"/>
+      <Setter Property="BorderBrush" Value="{StaticResource WarmRed}"/>
+    </Style>
+    <Style Selector="Button.rowbtn.danger:pointerover Path">
+      <Setter Property="Stroke" Value="{StaticResource WarmRed}"/>
+    </Style>
+    <!-- Disabled = grey, not clickable -->
+    <Style Selector="Button.rowbtn:disabled">
+      <Setter Property="Cursor" Value="Arrow"/>
+    </Style>
+    <Style Selector="Button.rowbtn:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#131B30"/>
+      <Setter Property="BorderBrush" Value="{StaticResource RowLine}"/>
+    </Style>
+    <Style Selector="Button.rowbtn:disabled Path">
+      <Setter Property="Stroke" Value="#46516F"/>
+    </Style>
+
   </UserControl.Styles>
 
   <Grid ColumnDefinitions="240,*">
@@ -355,13 +402,14 @@
 
           <!-- Column headers -->
           <Grid Grid.Row="0"
-                ColumnDefinitions="2*,2.5*,1.1*,1.2*,1.6*"
+                ColumnDefinitions="2*,2.5*,1.1*,1.2*,1.6*,126"
                 Margin="24,16">
             <TextBlock Grid.Column="0" Classes="colhead" Text="ZIP NAME"/>
             <TextBlock Grid.Column="1" Classes="colhead" Text="FOLDER / FILE"/>
             <TextBlock Grid.Column="2" Classes="colhead" Text="SIZE"/>
             <TextBlock Grid.Column="3" Classes="colhead" Text="UPLOADED"/>
             <TextBlock Grid.Column="4" Classes="colhead" Text="ALGORITHM"/>
+            <TextBlock Grid.Column="5" Classes="colhead" Text="ACTIONS"/>
           </Grid>
 
           <Border Grid.Row="1" Height="1" Background="{StaticResource Line}"/>
@@ -372,7 +420,7 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="md:HistoryItem">
                   <Border Classes="row">
-                    <Grid ColumnDefinitions="2*,2.5*,1.1*,1.2*,1.6*">
+                    <Grid ColumnDefinitions="2*,2.5*,1.1*,1.2*,1.6*,126">
 
                       <TextBlock Grid.Column="0"
                                  Text="{Binding  ZipName}"
@@ -392,7 +440,7 @@
                                  Margin="0,0,16,0"/>
 
                       <TextBlock Grid.Column="2"
-                                 Text="{Binding Size}"
+                                 Text="{Binding Size, StringFormat={}{0:0.###}}"
                                  Foreground="{StaticResource Muted}"
                                  FontSize="14"
                                  VerticalAlignment="Center"/>
@@ -426,6 +474,42 @@
                                    FontSize="12"
                                    FontWeight="SemiBold"/>
                       </Border>
+
+                      <!-- Actions: download / upload / delete -->
+                      <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="8"
+                                  VerticalAlignment="Center">
+
+                        <!-- Download: only when already uploaded -->
+                        <Button Classes="rowbtn"
+                                ToolTip.Tip="Download"
+                                IsEnabled="{Binding Uploaded}"
+                                Command="{Binding $parent[ItemsControl].((vm:HistoryViewModel)DataContext).DownloadCommand}"
+                                CommandParameter="{Binding}">
+                          <Path Width="16" Height="16" Stretch="Uniform"
+                                Data="M12,4 V15 M7,10 L12,15 L17,10 M5,20 H19"/>
+                        </Button>
+
+                        <!-- Upload: only when NOT uploaded yet -->
+                        <Button Classes="rowbtn"
+                                ToolTip.Tip="Upload"
+                                IsEnabled="{Binding !Uploaded}"
+                                Command="{Binding $parent[ItemsControl].((vm:HistoryViewModel)DataContext).UploadCommand}"
+                                CommandParameter="{Binding}">
+                          <Path Width="16" Height="16" Stretch="Uniform"
+                                Data="M12,15 V4 M7,9 L12,4 L17,9 M5,20 H19"/>
+                        </Button>
+
+                        <!-- Delete: only when already uploaded -->
+                        <Button Classes="rowbtn danger"
+                                ToolTip.Tip="Delete"
+                                IsEnabled="{Binding Uploaded}"
+                                Command="{Binding $parent[ItemsControl].((vm:HistoryViewModel)DataContext).DeleteCommand}"
+                                CommandParameter="{Binding}">
+                          <Path Width="16" Height="16" Stretch="Uniform"
+                                Data="M4,7 H20 M9,7 V4 H15 V7 M6,7 L7,20 H17 L18,7 M10,11 V16 M14,11 V16"/>
+                        </Button>
+
+                      </StackPanel>
 
                     </Grid>
                   </Border>
