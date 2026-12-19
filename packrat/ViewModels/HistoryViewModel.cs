@@ -12,8 +12,7 @@ public partial class HistoryViewModel : ViewModelBase
     [ObservableProperty] private List<HistoryItem> items;
     private readonly MainWindowViewModel _main;
     [ObservableProperty] private int packsDone;
-    [ObservableProperty] private int totalminutes;
-    [ObservableProperty] private int totalCompressed;
+    [ObservableProperty] private string totalCompressed;
     [ObservableProperty] private string  mostusedalgo;
 
 
@@ -21,7 +20,9 @@ public partial class HistoryViewModel : ViewModelBase
     {
         _main = cur;
         packsDone = _main.Packs;
-        
+        Mostusedalgo=_main.Mostusedalgo;
+        TotalCompressed = _main.Total;
+
 
     }
 

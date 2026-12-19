@@ -14,7 +14,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private string message = "";
     public ApiClient client = new ApiClient();
     [ObservableProperty] private string sECRET_KEY = "";
-    [ObservableProperty] private double total = 0;
+    [ObservableProperty] private string  total = "";
     [ObservableProperty] private string mostusedalgo = "";
 
     public MainWindowViewModel()
@@ -36,8 +36,9 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             SECRET_KEY = x.token;
             Packs = x.paks;
-            Total = x.total;
+            Total = x.total.ToString().Substring(0,4);
             Mostusedalgo=x.best;
+            
             Current_page = new HomeViewModel(this);
         }else if (x.code == 99)
         {
