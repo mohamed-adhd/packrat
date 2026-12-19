@@ -8,9 +8,9 @@ public record creds(string email, string password);
 
 public record rescode(int code);
 
-public record loginres(int code,string token,int paks);
+public record loginres(int code, string token, int paks, double total, string best);
 public record regcreds(string email, string password,string name, string aftername);
-public record wifereg(string name, double size);
+public record wifereg(string name, double size,string source,string algo);
 
 public record keyreg(string key);
 public record res(bool pass);
@@ -45,10 +45,10 @@ public class ApiClient
         return result.pass;
 
     }
-    public async Task wifedat(string key,string name , double size)
+    public async Task wifedat(string key,string name , double size,string source,string algo)
     {
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", key);
-        var response = await _http.PostAsJsonAsync("/wifedat", new wifereg(name,size));
+        var response = await _http.PostAsJsonAsync("/wifedat", new wifereg(name,size,source, algo));
         var result = await response.Content.ReadFromJsonAsync<rescode>();
 
     }

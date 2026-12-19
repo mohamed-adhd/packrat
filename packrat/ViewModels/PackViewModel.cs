@@ -212,7 +212,7 @@ public partial class PackViewModel : ViewModelBase
         
         await _main.client.record_that_shi(_main.SECRET_KEY);
         double sizeMb = sf / (1024.0 * 1024.0);
-        await _main.client.wifedat(_main.SECRET_KEY,OutputFileName, sizeMb);
+        await _main.client.wifedat(_main.SECRET_KEY,OutputFileName, sizeMb,SourcePath,SelectedAlgorithm);
         IsSuccess = false;
         IsFailure = false;
         BannerMessage = null;

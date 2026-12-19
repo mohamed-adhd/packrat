@@ -97,14 +97,16 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
 
             await using var popo = db.CreateCommand("SELECT id,amount,SUM(amount) OVER (ORDER BY id) AS running_total FROM my_table WHERE email=$1 ;");
             popo.Parameters.AddWithValue(body.email);
-            var fytb = await popo.ExecuteScalarAsync();
+            var mia = await popo.ExecuteScalarAsync();
+
+
+            await using var oioi = db.CreateCommand("SELECT algorithm, COUNT(*) AS times_used FROM packs WHERE email = $1 GROUP BY algorithm ORDER BY times_used DESC LIMIT 1;");
+            oioi.Parameters.AddWithValue(body.email);
+            var boi = await oioi.ExecuteScalarAsync();
 
 
 
-
-
-
-            return Results.Ok(new LoginResponse(100, new JwtSecurityTokenHandler().WriteToken(token),Convert.ToInt32(fytb)));
+            return Results.Ok(new LoginResponse(100, new JwtSecurityTokenHandler().WriteToken(token),Convert.ToInt32(fytb),mia,boi));
         }
 
     }
@@ -299,10 +301,12 @@ app.MapPost("/wifedat", async (wifereg req,HttpContext context, NpgsqlDataSource
     if (string.IsNullOrEmpty(email))
         return Results.Unauthorized();
     var exp = context.User.FindFirst("exp")?.Value;
-    await using var cmdo = db.CreateCommand("INSERT INTO packs (name,email,size,algo,source) VALUES($1,$2,$3,$4,$5) RETURNING *;");
+    await using var cmdo = db.CreateCommand("INSERT INTO packs (name,email,size,algo,source) VALUES($1,$2,$3,$4,$5) ;");
     cmdo.Parameters.AddWithValue(req.name);
     cmdo.Parameters.AddWithValue(email);
     cmdo.Parameters.AddWithValue(req.size);
+    cmdo.Parameters.AddWithValue(req.algo);
+    cmdo.Parameters.AddWithValue(req.source);
     await cmdo.ExecuteNonQueryAsync();
 
     return Results.Ok(new { code = 100 });
