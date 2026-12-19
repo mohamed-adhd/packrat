@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 namespace packrat.ViewModels;
@@ -16,6 +17,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private string sECRET_KEY = "";
     [ObservableProperty] private string  total = "";
     [ObservableProperty] private string mostusedalgo = "";
+    [ObservableProperty] private List<HistoryItem> items;
 
     public MainWindowViewModel()
     {
@@ -66,7 +68,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public async void GoHistory()
     {
-        await client.fetchistory(SECRET_KEY);
+        Items = await client.fetchistory(SECRET_KEY);
         Current_page = new HistoryViewModel(this);
     } 
     public void GoStatus()=> Current_page = new StatusViewModel(this);

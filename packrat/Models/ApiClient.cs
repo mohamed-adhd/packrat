@@ -2,12 +2,20 @@ namespace packrat.Models;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http.Headers;
 public record creds(string email, string password);
 
 public record rescode(int code);
-
+public class Item
+{
+    public string Name { get; set; }
+    public string Source { get; set; }
+    public double Size { get; set; }
+    public string Algo { get; set; }
+    public bool Status { get; set; }
+}
 public record loginres(int code, string token, int paks, double total, string best);
 public record regcreds(string email, string password,string name, string aftername);
 public record wifereg(string name, double size,string source,string algo);
@@ -53,11 +61,12 @@ public class ApiClient
 
     }
     
-    public async Task fetchistory(string key)
+    public async Task<List<HistoryItem>> fetchistory(string key)
     {
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", key);
         var response = await _http.GetAsync("/fetchhi");
-        Console.WriteLine(response.Content.ReadAsStringAsync().GetAwaiter().GetResult());
+        return await response.Content.ReadFromJsonAsync<List<HistoryItem>>() ?? new List<HistoryItem>();
+
 
     }
     
