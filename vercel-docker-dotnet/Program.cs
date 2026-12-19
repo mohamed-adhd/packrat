@@ -95,12 +95,12 @@ app.MapPost("/login", async (LoginRequest body, NpgsqlDataSource db) =>
             cmdzz.Parameters.AddWithValue(body.email);
             var fytb = await cmdzz.ExecuteScalarAsync();
 
-            await using var popo = db.CreateCommand("SELECT id,amount,SUM(amount) OVER (ORDER BY id) AS running_total FROM packs WHERE email=$1 ;");
+            await using var popo = db.CreateCommand("SELECT COALESCE(SUM(size), 0) FROM packs WHERE email = $1;");
             popo.Parameters.AddWithValue(body.email);
             var mia = await popo.ExecuteScalarAsync();
 
 
-            await using var oioi = db.CreateCommand("SELECT algorithm, COUNT(*) AS times_used FROM packs WHERE email = $1 GROUP BY algorithm ORDER BY times_used DESC LIMIT 1;");
+            await using var oioi = db.CreateCommand("SELECT algo, COUNT(*) AS times_used FROM packs WHERE email = $1 GROUP BY algo ORDER BY times_used DESC LIMIT 1;");
             oioi.Parameters.AddWithValue(body.email);
             var boi = await oioi.ExecuteScalarAsync();
 
