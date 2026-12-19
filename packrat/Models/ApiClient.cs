@@ -52,6 +52,13 @@ public class ApiClient
         var result = await response.Content.ReadFromJsonAsync<rescode>();
 
     }
+    
+    public async Task fetchistory(string key)
+    {
+        _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", key);
+        var response = await _http.GetAsync("/fetchhi");
+        Console.WriteLine(response.Content.ReadAsStringAsync().GetAwaiter().GetResult());
 
+    }
     
 }

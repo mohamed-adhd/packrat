@@ -326,7 +326,7 @@ app.MapGet("/fetchhi", async (HttpContext context, NpgsqlDataSource db) =>
     if (string.IsNullOrEmpty(email))
         return Results.Unauthorized();
     var exp = context.User.FindFirst("exp")?.Value;
-    await using var cmdo = db.CreateCommand("SELECT name,source,size,algo,status FROM packs WHERE email=$1");
+    await using var cmdo = db.CreateCommand("SELECT name,sourcepath,size,algo,status FROM packs WHERE email=$1");
     cmdo.Parameters.AddWithValue(email);
 
 

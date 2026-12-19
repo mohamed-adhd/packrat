@@ -63,7 +63,12 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     public void GoHome()=> Current_page = new HomeViewModel(this);
-    public void GoHistory()=> Current_page = new HistoryViewModel(this);
+
+    public async void GoHistory()
+    {
+        await client.fetchistory(SECRET_KEY);
+        Current_page = new HistoryViewModel(this);
+    } 
     public void GoStatus()=> Current_page = new StatusViewModel(this);
     public void Logout(){ Email = ""; Password = ""; Current_page = null; }
     public void GoPack()=> Current_page = new PackViewModel(this);
