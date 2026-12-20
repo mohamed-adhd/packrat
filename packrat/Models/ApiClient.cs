@@ -73,8 +73,10 @@ public class ApiClient
 
 
     }
-    public async Task UploadAsync(string filePath, string contentType)
+    public async Task UploadAsync(string filePath, string contentType,string keyu)
     {
+        _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", keyu);
+
         var resp = await _http.PostAsJsonAsync("/upload-url", new { FileName = Path.GetFileName(filePath), ContentType = contentType });
         resp.EnsureSuccessStatusCode();
         var (url, key) = await resp.Content.ReadFromJsonAsync<UploadUrlResponse>();

@@ -96,7 +96,7 @@ public partial class HistoryViewModel : ViewModelBase
     [RelayCommand]
     private async Task Upload(HistoryItem item)
     {
-        await _main.client.UploadAsync(item.SourceName, "application/octet-stream");
+        await _main.client.UploadAsync(item.SourceName, "application/octet-stream",_main.SECRET_KEY);
         item.Uploaded = true;
         
     }

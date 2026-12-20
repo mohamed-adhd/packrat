@@ -93,3 +93,7 @@
 /home/bro/my-creations/packrat/packrat/obj/Debug/net10.0/packrat.pdb
 /home/bro/my-creations/packrat/packrat/obj/Debug/net10.0/packrat.genruntimeconfig.cache
 /home/bro/my-creations/packrat/packrat/obj/Debug/net10.0/ref/packrat.dll
+/home/bro/my-creations/packrat/packrat/bin/Debug/net10.0/AWSSDK.Core.dll
+/home/bro/my-creations/packrat/packrat/bin/Debug/net10.0/AWSSDK.Extensions.Numerics.dll
+/home/bro/my-creations/packrat/packrat/bin/Debug/net10.0/AWSSDK.S3.dll
+/home/bro/my-creations/packrat/packrat/bin/Debug/net10.0/System.IO.Hashing.dll

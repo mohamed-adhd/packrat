@@ -366,7 +366,7 @@ app.MapPost("/upload-url", (UploadRequest req , HttpContext context) =>
         ContentType = req.ContentType
     });
 
-    return Results.Ok(new { url, key });
+return Results.Ok(new { url, key = objectKey });
 }).RequireAuthorization();
 
 
