@@ -13,7 +13,9 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
-
+using Amazon.Runtime;
+using Amazon.S3;
+using Amazon.S3.Model;
 
 
 var builder = WebApplication.CreateSlimBuilder(args);
@@ -317,16 +319,11 @@ app.MapPost("/wifedat", async (wifereg req,HttpContext context, NpgsqlDataSource
 
 
 
-
-
-
-
-
-var keyId    = Env("B2_KEY_ID");
-var appKey   = Env("B2_APP_KEY");
-var bucket   = Env("B2_BUCKET");
-var endpoint = Env("B2_ENDPOINT"); 
-var region   = Env("B2_REGION");    
+var keyId    = Environment.GetEnvironmentVariable("B2_KEY_ID");
+var appKey   = Environment.GetEnvironmentVariable("B2_APP_KEY");
+var bucket   = Environment.GetEnvironmentVariable("B2_BUCKET");
+var endpoint = Environment.GetEnvironmentVariable("B2_ENDPOINT"); 
+var region   = Environment.GetEnvironmentVariable("B2_REGION");    
 
 var s3Client = new AmazonS3Client(
     new BasicAWSCredentials(keyId, appKey),
@@ -340,22 +337,30 @@ var s3Client = new AmazonS3Client(
     });
 
 
+
+
+
+
+
 app.MapPost("/upload-url", (UploadRequest req , HttpContext context) =>
 {
 
+    var email = context.User.FindFirst(ClaimTypes.Email)?.Value;
 
 
         if (string.IsNullOrEmpty(email))
         return Results.Unauthorized();
-    var exp = context.User.FindFirst("exp")?.Value;
+        var exp = context.User.FindFirst("exp")?.Value;
 
 
-    var key = $"uploads/{userId}/{Guid.NewGuid()}{Path.GetExtension(req.FileName)}";
+    var folder = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(email))).ToLowerInvariant();
+
+    var objectKey = $"uploads/{folder}/{Guid.NewGuid()}{Path.GetExtension(req.FileName)}";
 
     var url = s3Client.GetPreSignedURL(new GetPreSignedUrlRequest
     {
         BucketName  = bucket,
-        Key         = key,
+        Key         = objectKey,
         Verb        = HttpVerb.PUT,
         Expires     = DateTime.UtcNow.AddMinutes(10),
         ContentType = req.ContentType
