@@ -7,9 +7,10 @@ using CommunityToolkit;
 using packrat.Models;
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using System.Collections.ObjectModel;
 public partial class HistoryViewModel : ViewModelBase
 {
-    [ObservableProperty] private List<HistoryItem> items;
+    [ObservableProperty] private ObservableCollection<HistoryItem> items = new();
     private readonly MainWindowViewModel _main;
     [ObservableProperty] private int packsDone;
     [ObservableProperty] private string totalCompressed;
@@ -52,14 +53,13 @@ public partial class HistoryViewModel : ViewModelBase
     [RelayCommand]
     private async Task Upload(HistoryItem item)
     {
-     
-        item.Uploaded = true;  
+        item.Uploaded = true;
     }
 
     [RelayCommand]
     private async Task Delete(HistoryItem item)
     {
-   
+        
         Items.Remove(item);   
     }
     
