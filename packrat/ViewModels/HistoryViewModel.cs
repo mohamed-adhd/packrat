@@ -13,9 +13,10 @@ public partial class HistoryViewModel : ViewModelBase
     [ObservableProperty] private ObservableCollection<HistoryItem> items = new();
     private readonly MainWindowViewModel _main;
     [ObservableProperty] private bool isOperationVisible;
+    [ObservableProperty] private double uploadPercent;
     [ObservableProperty] private bool isOperationRunning;
     [ObservableProperty] private bool isOperationDone;
-    [ObservableProperty] private double progress;   
+    [ObservableProperty] private System.Progress<double> progress;   
     [ObservableProperty] private string statusText = "";
     [ObservableProperty] private int packsDone;
     [ObservableProperty] private string totalCompressed;
@@ -24,42 +25,24 @@ public partial class HistoryViewModel : ViewModelBase
 
 
     private CancellationTokenSource? _cts;
-    public async Task RunWithProgressAsync(
-        string title, Func<IProgress<double>, CancellationToken, Task> work)
-    {
-        _cts = new CancellationTokenSource();
-        Progress = 0;
-        StatusText = title;
-        IsOperationDone = false;
-        IsOperationRunning = true;
-        IsOperationVisible = true;
-
-        try
-        {
-            await work(new Progress<double>(p => Progress = p), _cts.Token);
-            Progress = 100;
-            IsOperationRunning = false;
-            IsOperationDone = true;
-            StatusText = "Done!";
-        }
-        catch (OperationCanceledException)
-        {
-            IsOperationRunning = false;
-            IsOperationVisible = false;
-        }
-    }
-
-    [RelayCommand] private void CancelOperation() => _cts?.Cancel();
-
-    [RelayCommand] private void CloseOperation()
-    {
-        IsOperationVisible = false;
-        IsOperationDone = false;
-    }
-
 
 
     
+[RelayCommand]
+void CancelOperation(){
+        
+}
+    
+
+
+
+[RelayCommand]
+void CloseOperation(){
+        
+}
+
+
+
     public HistoryViewModel(MainWindowViewModel cur)
     {
         _main = cur;
@@ -96,9 +79,16 @@ public partial class HistoryViewModel : ViewModelBase
     [RelayCommand]
     private async Task Upload(HistoryItem item)
     {
-        await _main.client.UploadAsync(item.SourceName, "application/octet-stream",_main.SECRET_KEY);
+        IsOperationDone = false;
+        IsOperationVisible = true;
+        IsOperationRunning = true;
+        Progress = new Progress<double>(p => UploadPercent = p);
+        await _main.client.UploadAsync(item.SourceName, "application/octet-stream",_main.SECRET_KEY,progress);
         item.Uploaded = true;
-        
+        IsOperationVisible = true;
+        IsOperationRunning = false;
+        IsOperationDone = true;
+
     }
 
     [RelayCommand]
