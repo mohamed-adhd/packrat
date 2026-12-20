@@ -320,6 +320,45 @@ app.MapPost("/wifedat", async (wifereg req,HttpContext context, NpgsqlDataSource
 
 
 
+
+
+
+
+app.MapPost("/api/upload-url", (UploadRequest req, ClaimsPrincipal user) =>
+{
+
+
+
+        if (string.IsNullOrEmpty(email))
+        return Results.Unauthorized();
+    var exp = context.User.FindFirst("exp")?.Value;
+
+
+    var key = $"uploads/{userId}/{Guid.NewGuid()}{Path.GetExtension(req.FileName)}";
+
+    var url = s3Client.GetPreSignedURL(new GetPreSignedUrlRequest
+    {
+        BucketName  = bucket,
+        Key         = key,
+        Verb        = HttpVerb.PUT,
+        Expires     = DateTime.UtcNow.AddMinutes(10),
+        ContentType = req.ContentType
+    });
+
+    return Results.Ok(new { url, key });
+}).RequireAuthorization();
+
+
+
+
+
+
+
+
+
+
+
+
 app.MapGet("/fetchhi", async (HttpContext context, NpgsqlDataSource db) =>
 {
     var email = context.User.FindFirst(ClaimTypes.Email)?.Value;
@@ -480,6 +519,7 @@ static string ToNpgsql(string url)
 
 
 
+record UploadRequest(string FileName, string ContentType);
 
 record wifereg (string name, double size,string source,string algo);
 record RegisterRequest(string name,string aftername,string email, string password);
