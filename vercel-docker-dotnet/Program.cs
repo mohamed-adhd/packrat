@@ -303,7 +303,7 @@ app.MapPost("/wifedat", async (wifereg req,HttpContext context, NpgsqlDataSource
     if (string.IsNullOrEmpty(email))
         return Results.Unauthorized();
     var exp = context.User.FindFirst("exp")?.Value;
-    await using var cmdo = db.CreateCommand("INSERT INTO packs (name,email,size,algo,source) VALUES($1,$2,$3,$4,$5) ;");
+    await using var cmdo = db.CreateCommand("INSERT INTO packs (name,email,size,algo,sourcepath) VALUES($1,$2,$3,$4,$5) ;");
     cmdo.Parameters.AddWithValue(req.name);
     cmdo.Parameters.AddWithValue(email);
     cmdo.Parameters.AddWithValue(req.size);

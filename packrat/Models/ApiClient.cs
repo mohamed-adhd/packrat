@@ -49,12 +49,12 @@ public class ApiClient
 
     }
     
-    public async Task<bool> record_that_shi(string key)
+    public async Task<int> record_that_shi(string key)
     {
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", key);
         var response = await _http.PostAsJsonAsync("/recordit", new keyreg(key));
-        var result = await response.Content.ReadFromJsonAsync<res>();
-        return result.pass;
+        var result = await response.Content.ReadFromJsonAsync<rescode>();
+        return result.code;
 
     }
     public async Task wifedat(string key,string name , double size,string source,string algo)

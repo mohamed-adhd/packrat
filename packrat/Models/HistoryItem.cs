@@ -5,7 +5,7 @@ namespace packrat.Models;
 public partial class HistoryItem : ObservableObject
 {
     [JsonPropertyName("name")]   public string ZipName { get; set; } = "";
-    [JsonPropertyName("sourcepath")] public string SourceName { get; set; } = "";
+    [JsonPropertyName("source")] public string SourceName { get; set; } = "";
     [JsonPropertyName("size")]   public double Size { get; set; }
     private bool _uploaded;
 
