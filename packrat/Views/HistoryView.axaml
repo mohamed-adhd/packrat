@@ -248,6 +248,51 @@
       <Setter Property="Stroke" Value="#46516F"/>
     </Style>
 
+    <!-- ============ Progress overlay ============ -->
+    <Style Selector="ProgressBar.pack">
+      <Setter Property="Height" Value="10"/>
+      <Setter Property="MinHeight" Value="10"/>
+      <Setter Property="CornerRadius" Value="5"/>
+      <Setter Property="Background" Value="{StaticResource Track}"/>
+      <Setter Property="Foreground" Value="{StaticResource Orange}"/>
+    </Style>
+
+    <!-- Fidget spinner rotation -->
+    <Style Selector="Canvas.fidget">
+      <Style.Animations>
+        <Animation Duration="0:0:1.4" IterationCount="Infinite" Easing="CubicEaseInOut">
+          <KeyFrame Cue="0%">
+            <Setter Property="RotateTransform.Angle" Value="0"/>
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="RotateTransform.Angle" Value="360"/>
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+
+    <!-- Secondary (outlined) button for Cancel -->
+    <Style Selector="Button.secondary">
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="MinHeight" Value="46"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.secondary /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="Button.secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#2A1B2C"/>
+      <Setter Property="BorderBrush" Value="{StaticResource WarmRed}"/>
+      <Setter Property="Foreground" Value="{StaticResource WarmRed}"/>
+    </Style>
+
   </UserControl.Styles>
 
   <Grid ColumnDefinitions="240,*">
@@ -522,5 +567,108 @@
       </Border>
 
     </Grid>
+
+    <!-- ============ PROGRESS OVERLAY (drawn last = on top) ============ -->
+    <Grid Grid.Column="0" Grid.ColumnSpan="2"
+          IsVisible="{Binding IsOperationVisible}">
+
+      <!-- Dim background (also swallows clicks on everything behind it) -->
+      <Border Background="#B3050A18"/>
+
+      <!-- Banner card -->
+      <Border Width="420"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              Background="{StaticResource Panel}"
+              BorderBrush="{StaticResource Line}"
+              BorderThickness="1"
+              CornerRadius="18"
+              Padding="32,28"
+              BoxShadow="0 24 60 0 #88000000">
+
+        <StackPanel Spacing="20">
+
+          <!-- Spinner / success icon (same slot, swaps by state) -->
+          <Grid Width="64" Height="64" HorizontalAlignment="Center">
+
+            <!-- Fidget spinner: visible while filling -->
+            <Canvas Classes="fidget"
+                    Width="64" Height="64"
+                    RenderTransformOrigin="50%,50%"
+                    IsVisible="{Binding IsOperationRunning}">
+              <!-- arms -->
+              <Path Stroke="{StaticResource Orange}" StrokeThickness="7"
+                    StrokeLineCap="Round"
+                    Data="M32,32 L32,10 M32,32 L51.05,43 M32,32 L12.95,43"/>
+              <!-- lobes -->
+              <Path Stroke="{StaticResource Orange}" StrokeThickness="4"
+                    Fill="{StaticResource Panel}"
+                    Data="M24,10 A8,8 0 1 0 40,10 A8,8 0 1 0 24,10
+                          M43.05,43 A8,8 0 1 0 59.05,43 A8,8 0 1 0 43.05,43
+                          M4.95,43 A8,8 0 1 0 20.95,43 A8,8 0 1 0 4.95,43"/>
+              <!-- hub -->
+              <Path Stroke="{StaticResource OrangeHover}" StrokeThickness="4"
+                    Fill="{StaticResource Panel}"
+                    Data="M26,32 A6,6 0 1 0 38,32 A6,6 0 1 0 26,32"/>
+            </Canvas>
+
+            <!-- Success logo: visible when done -->
+            <Grid IsVisible="{Binding IsOperationDone}">
+              <Ellipse Fill="#1B3A33"
+                       Stroke="{StaticResource Green}"
+                       StrokeThickness="3"/>
+              <Path Stroke="{StaticResource Green}"
+                    StrokeThickness="5"
+                    StrokeLineCap="Round"
+                    StrokeJoin="Round"
+                    Stretch="None"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Data="M-12,0 L-3,9 L13,-9"/>
+            </Grid>
+          </Grid>
+
+          <!-- Status text -->
+          <TextBlock Text="{Binding StatusText}"
+                     Foreground="{StaticResource TextMain}"
+                     FontSize="18"
+                     FontWeight="SemiBold"
+                     HorizontalAlignment="Center"
+                     TextAlignment="Center"
+                     TextWrapping="Wrap"/>
+
+          <!-- Progress bar + percentage -->
+          <StackPanel Spacing="8">
+            <ProgressBar Classes="pack"
+                         Minimum="0" Maximum="100"
+                         Value="{Binding Progress}"/>
+            <TextBlock Text="{Binding Progress, StringFormat={}{0:0}%}"
+                       Foreground="{StaticResource Muted}"
+                       FontSize="13"
+                       FontWeight="Medium"
+                       HorizontalAlignment="Right"/>
+          </StackPanel>
+
+          <!-- Buttons: Cancel while filling, Close when full -->
+          <Grid MinHeight="46">
+            <Button Classes="secondary"
+                    Content="Cancel"
+                    HorizontalAlignment="Stretch"
+                    IsVisible="{Binding IsOperationRunning}"
+                    Command="{Binding CancelOperationCommand}"/>
+
+            <Button Classes="primary"
+                    Content="Close"
+                    MinHeight="46"
+                    FontSize="15"
+                    HorizontalAlignment="Stretch"
+                    IsVisible="{Binding IsOperationDone}"
+                    Command="{Binding CloseOperationCommand}"/>
+          </Grid>
+
+        </StackPanel>
+      </Border>
+    </Grid>
+
   </Grid>
 </UserControl>

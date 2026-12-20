@@ -1,12 +1,16 @@
+using Avalonia.Controls.Shapes;
+
 namespace packrat.Models;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System;
+using System.IO;
+using static Path;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http.Headers;
 public record creds(string email, string password);
-
+record UploadUrlResponse(string Url, string Key);
 public record rescode(int code);
 public class Item
 {
@@ -69,5 +73,19 @@ public class ApiClient
 
 
     }
+    public async Task UploadAsync(string filePath, string contentType)
+    {
+        var resp = await _http.PostAsJsonAsync("/upload-url", new { FileName = Path.GetFileName(filePath), ContentType = contentType });
+        resp.EnsureSuccessStatusCode();
+        var (url, key) = await resp.Content.ReadFromJsonAsync<UploadUrlResponse>();
+        using var plain = new HttpClient();
+        await using var stream = File.OpenRead(filePath);
+        var content = new StreamContent(stream);
+        content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+        var put = await plain.PutAsync(url, content);
+        put.EnsureSuccessStatusCode();
+    }
+
+    record UploadUrlResponse(string Url, string Key);
     
 }

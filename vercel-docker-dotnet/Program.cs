@@ -322,9 +322,25 @@ app.MapPost("/wifedat", async (wifereg req,HttpContext context, NpgsqlDataSource
 
 
 
+var keyId    = Env("B2_KEY_ID");
+var appKey   = Env("B2_APP_KEY");
+var bucket   = Env("B2_BUCKET");
+var endpoint = Env("B2_ENDPOINT"); 
+var region   = Env("B2_REGION");    
+
+var s3Client = new AmazonS3Client(
+    new BasicAWSCredentials(keyId, appKey),
+    new AmazonS3Config
+    {
+        ServiceURL = endpoint,
+        AuthenticationRegion = region,
+        ForcePathStyle = true,
+        RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
+        ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED
+    });
 
 
-app.MapPost("/api/upload-url", (UploadRequest req, ClaimsPrincipal user) =>
+app.MapPost("/upload-url", (UploadRequest req , HttpContext context) =>
 {
 
 
