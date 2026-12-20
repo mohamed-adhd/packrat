@@ -73,19 +73,33 @@ public class ApiClient
 
 
     }
-    public async Task UploadAsync(string filePath, string contentType,string keyu)
-    {
-        _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", keyu);
 
-        var resp = await _http.PostAsJsonAsync("/upload-url", new { FileName = Path.GetFileName(filePath), ContentType = contentType });
-        resp.EnsureSuccessStatusCode();
-        var (url, key) = await resp.Content.ReadFromJsonAsync<UploadUrlResponse>();
-        using var plain = new HttpClient();
-        await using var stream = File.OpenRead(filePath);
-        var content = new StreamContent(stream);
-        content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
-        var put = await plain.PutAsync(url, content);
-        put.EnsureSuccessStatusCode();
+    public async Task UploadAsync(string filePath, string contentType, string keyu,IProgress<double>? progress = null)
+    {
+        try
+        {
+
+
+            _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", keyu);
+
+            var resp = await _http.PostAsJsonAsync("/upload-url",
+                new { FileName = Path.GetFileName(filePath), ContentType = contentType });
+            resp.EnsureSuccessStatusCode();
+            var (url, key) = await resp.Content.ReadFromJsonAsync<UploadUrlResponse>();
+            Console.WriteLine(url);
+            using var plain = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
+            await using var stream = File.OpenRead(filePath);
+            var content = new ProgressStreamContent(stream, progress ?? new Progress<double>());
+            content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+            var put = await plain.PutAsync(url, content);
+            var body = await put.Content.ReadAsStringAsync();
+            put.EnsureSuccessStatusCode();
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new Exception("Upload rejected by B2 (connection closed early). Check the presigned URL with curl.", ex);
+        }
+        
     }
 
     record UploadUrlResponse(string Url, string Key);
