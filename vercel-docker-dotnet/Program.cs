@@ -309,6 +309,7 @@ app.MapPost("/wifedat", async (wifereg req,HttpContext context, NpgsqlDataSource
     cmdo.Parameters.AddWithValue(req.size);
     cmdo.Parameters.AddWithValue(req.algo);
     cmdo.Parameters.AddWithValue(req.source);
+    cmdo.Parameters.AddWithValue(req.finalname);
     await cmdo.ExecuteNonQueryAsync();
 
     return Results.Ok(new { code = 100 });

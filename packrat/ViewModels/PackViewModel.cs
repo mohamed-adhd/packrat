@@ -197,21 +197,21 @@ public partial class PackViewModel : ViewModelBase
     [RelayCommand] 
     async Task  SaveAndClose()
     {
-        string finalpath = "";
+        string finalname = "";
         long sf=0;
         if (selectedAlgorithm == "Brotli")
         {
             if (!IsFolderMode)
             {
                 sf = new FileInfo(OutputFolder+OutputFileName+".br").Length;
-                finalpath = OutputFolder + OutputFileName + ".br";
+                finalname = OutputFolder + OutputFileName + ".br";
             }
             else
             {
                 sf = new DirectoryInfo(OutputFolder+OutputFileName+".tar.br")
                     .EnumerateFiles("*", SearchOption.AllDirectories)
                     .Sum(file => file.Length);
-                finalpath = OutputFolder + OutputFileName + ".tar.br";
+                finalname = OutputFolder + OutputFileName + ".tar.br";
             }
         }
         
