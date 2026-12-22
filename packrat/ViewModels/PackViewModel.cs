@@ -197,22 +197,30 @@ public partial class PackViewModel : ViewModelBase
     [RelayCommand] 
     async Task  SaveAndClose()
     {
+        string finalpath = "";
         long sf=0;
         if (selectedAlgorithm == "Brotli")
         {
-            if (!IsFolderMode) sf = new FileInfo(OutputFolder+OutputFileName+".br").Length;
+            if (!IsFolderMode)
+            {
+                sf = new FileInfo(OutputFolder+OutputFileName+".br").Length;
+                finalpath = OutputFolder + OutputFileName + ".br";
+            }
             else
             {
                 sf = new DirectoryInfo(OutputFolder+OutputFileName+".tar.br")
                     .EnumerateFiles("*", SearchOption.AllDirectories)
-                    .Sum(file => file.Length); 
+                    .Sum(file => file.Length);
+                finalpath = OutputFolder + OutputFileName + ".tar.br";
             }
         }
         
         
         await _main.client.record_that_shi(_main.SECRET_KEY);
         double sizeMb = sf / (1024.0 * 1024.0);
-        await _main.client.wifedat(_main.SECRET_KEY,OutputFileName, sizeMb,SourcePath,SelectedAlgorithm);
+        
+
+        await _main.client.wifedat(_main.SECRET_KEY,OutputFileName, sizeMb,SourcePath,SelectedAlgorithm,finalname);
         IsSuccess = false;
         IsFailure = false;
         BannerMessage = null;

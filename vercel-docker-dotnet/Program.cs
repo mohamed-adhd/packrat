@@ -303,7 +303,7 @@ app.MapPost("/wifedat", async (wifereg req,HttpContext context, NpgsqlDataSource
     if (string.IsNullOrEmpty(email))
         return Results.Unauthorized();
     var exp = context.User.FindFirst("exp")?.Value;
-    await using var cmdo = db.CreateCommand("INSERT INTO packs (name,email,size,algo,sourcepath) VALUES($1,$2,$3,$4,$5) ;");
+    await using var cmdo = db.CreateCommand("INSERT INTO packs (name,email,size,algo,sourcepath,finalname) VALUES($1,$2,$3,$4,$5,$6) ;");
     cmdo.Parameters.AddWithValue(req.name);
     cmdo.Parameters.AddWithValue(email);
     cmdo.Parameters.AddWithValue(req.size);
@@ -542,7 +542,7 @@ static string ToNpgsql(string url)
 
 record UploadRequest(string FileName, string ContentType);
 
-record wifereg (string name, double size,string source,string algo);
+record wifereg (string name, double size,string source,string algo,string finalname);
 record RegisterRequest(string name,string aftername,string email, string password);
 public record LoginResponse(int code, string? token = null, int? paks = null, double? total = null, string? best = null);
 record LoginRequest(string email, string password);

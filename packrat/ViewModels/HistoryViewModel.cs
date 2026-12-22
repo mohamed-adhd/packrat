@@ -85,7 +85,7 @@ void CloseOperation()
         IsOperationVisible = true;
         IsOperationRunning = true;
         Progress = new Progress<double>(p => UploadPercent = p);
-        await _main.client.UploadAsync(item.SourceName, "application/octet-stream",_main.SECRET_KEY,progress);
+        await _main.client.UploadAsync(item.ZipName, "application/octet-stream",_main.SECRET_KEY,progress);
         item.Uploaded = true;
         IsOperationVisible = true;
         IsOperationRunning = false;

@@ -22,7 +22,7 @@ public class Item
 }
 public record loginres(int code, string token, int paks, double total, string best);
 public record regcreds(string email, string password,string name, string aftername);
-public record wifereg(string name, double size,string source,string algo);
+public record wifereg(string name, double size,string source,string algo,string finalname);
 
 public record keyreg(string key);
 public record res(bool pass);
@@ -57,10 +57,10 @@ public class ApiClient
         return result.code;
 
     }
-    public async Task wifedat(string key,string name , double size,string source,string algo)
+    public async Task wifedat(string key,string name , double size,string source,string algo,string finalname)
     {
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", key);
-        var response = await _http.PostAsJsonAsync("/wifedat", new wifereg(name,size,source, algo));
+        var response = await _http.PostAsJsonAsync("/wifedat", new wifereg(name,size,source, algo,finalname));
         var result = await response.Content.ReadFromJsonAsync<rescode>();
 
     }
