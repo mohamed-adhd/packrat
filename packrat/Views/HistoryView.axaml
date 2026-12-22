@@ -641,8 +641,8 @@
           <StackPanel Spacing="8">
             <ProgressBar Classes="pack"
                          Minimum="0" Maximum="100"
-                         Value="{Binding Progress}"/>
-            <TextBlock Text="{Binding Progress, StringFormat={}{0:0}%}"
+                         Value="{Binding UploadPercent}"/>
+            <TextBlock Text="{Binding UploadPercent, StringFormat={}{0:0}%}"
                        Foreground="{StaticResource Muted}"
                        FontSize="13"
                        FontWeight="Medium"
