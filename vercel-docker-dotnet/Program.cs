@@ -387,7 +387,7 @@ app.MapGet("/fetchhi", async (HttpContext context, NpgsqlDataSource db) =>
     if (string.IsNullOrEmpty(email))
         return Results.Unauthorized();
     var exp = context.User.FindFirst("exp")?.Value;
-    await using var cmdo = db.CreateCommand("SELECT name,sourcepath,size,algo,status FROM packs WHERE email=$1");
+    await using var cmdo = db.CreateCommand("SELECT name,sourcepath,size,algo,status,finalname FROM packs WHERE email=$1");
     cmdo.Parameters.AddWithValue(email);
 
 
@@ -403,7 +403,8 @@ app.MapGet("/fetchhi", async (HttpContext context, NpgsqlDataSource db) =>
             source = reader.GetString(1),
             size   = reader.GetDouble(2),   
             algo   = reader.GetString(3),
-            status = reader.GetBoolean(4)
+            status = reader.GetBoolean(4),
+            finalname = reader.GetString(5)
         });
     }
 
