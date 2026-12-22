@@ -342,21 +342,31 @@ var s3Client = new AmazonS3Client(
 
 
 
-
-app.MapPost("/upload-url", (UploadRequest req , HttpContext context) =>
+app.MapPost("/upload-url", async (UploadRequest req, HttpContext context, NpgsqlDataSource db) =>
 {
-
     var email = context.User.FindFirst(ClaimTypes.Email)?.Value;
-
-
-        if (string.IsNullOrEmpty(email))
+    if (string.IsNullOrEmpty(email))
         return Results.Unauthorized();
-        var exp = context.User.FindFirst("exp")?.Value;
 
+    await using var cmd = db.CreateCommand(
+        "SELECT id FROM packs " +
+        "WHERE name = $1 AND email = $2 AND size = $3 " +
+        "AND algo = $4 AND sourcepath = $5 AND finalname = $6 " +
+        "LIMIT 1;");
+    cmd.Parameters.AddWithValue(req.FileName);
+    cmd.Parameters.AddWithValue(email);
+    cmd.Parameters.AddWithValue(req.Size);
+    cmd.Parameters.AddWithValue(req.Algo);
+    cmd.Parameters.AddWithValue(req.Source);
+    cmd.Parameters.AddWithValue(req.FinalName);
+
+    var id = await cmd.ExecuteScalarAsync();
+    if (id is null)
+        return Results.NotFound("Pack not found.");
 
     var folder = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(email))).ToLowerInvariant();
-
-    var objectKey = $"uploads/{folder}/{Guid.NewGuid()}{Path.GetExtension(req.FileName)}";
+    var extension = Path.GetExtension(req.FileName).ToLowerInvariant();
+    var objectKey = $"uploads/{folder}/{id}{extension}";
 
     var url = s3Client.GetPreSignedURL(new GetPreSignedUrlRequest
     {
@@ -367,9 +377,8 @@ app.MapPost("/upload-url", (UploadRequest req , HttpContext context) =>
         ContentType = req.ContentType
     });
 
-return Results.Ok(new { url, key = objectKey });
+    return Results.Ok(new { url, key = objectKey });
 }).RequireAuthorization();
-
 
 
 
@@ -542,7 +551,7 @@ static string ToNpgsql(string url)
 
 
 
-record UploadRequest(string FileName, string ContentType);
+record UploadRequest(string FileName, string ContentTypestring,double size ,string source,string algo,string finalname );
 
 record wifereg (string name, double size,string source,string algo,string finalname);
 record RegisterRequest(string name,string aftername,string email, string password);
