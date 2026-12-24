@@ -388,6 +388,61 @@ app.MapPost("/upload-url", async (UploadRequest req, HttpContext context, Npgsql
 
 
 
+app.MapPost("/download-url", async (UploadRequest req, HttpContext context, NpgsqlDataSource db) =>
+{
+    var email = context.User.FindFirst(ClaimTypes.Email)?.Value;
+    if (string.IsNullOrEmpty(email))
+        return Results.Unauthorized();
+    await using var cmd = db.CreateCommand(
+        "SELECT id FROM packs " +
+        "WHERE name = $1 AND email = $2 AND size = $3 " +
+        "AND algo = $4 AND sourcepath = $5 AND finalname = $6 " +
+        "LIMIT 1;");
+    cmd.Parameters.AddWithValue(req.FileName);
+    cmd.Parameters.AddWithValue(email);
+    cmd.Parameters.AddWithValue(req.Size);
+    cmd.Parameters.AddWithValue(req.Algo);
+    cmd.Parameters.AddWithValue(req.Source);
+    cmd.Parameters.AddWithValue(req.FinalName);
+
+    var id = await cmd.ExecuteScalarAsync();
+    if (id is null)
+        return Results.NotFound("Pack not found.");
+
+    var folder = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(email))).ToLowerInvariant();
+    var extension = Path.GetExtension(req.FileName).ToLowerInvariant();
+    var objectKey = $"uploads/{folder}/{id}{extension}";
+    try
+    {
+        await s3Client.GetObjectMetadataAsync(bucket, objectKey);
+    }
+    catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+    {
+        return Results.NotFound("File not uploaded.");
+    }
+    var disposition = new Microsoft.Net.Http.Headers.ContentDispositionHeaderValue("attachment");
+    disposition.SetHttpFileName(req.FileName);
+
+    var url = s3Client.GetPreSignedURL(new GetPreSignedUrlRequest
+    {
+        BucketName = bucket,
+        Key        = objectKey,
+        Verb       = HttpVerb.GET,
+        Expires    = DateTime.UtcNow.AddMinutes(10),
+        ResponseHeaderOverrides = new ResponseHeaderOverrides
+        {
+            ContentDisposition = disposition.ToString()
+        }
+    });
+
+    return Results.Ok(new { url, key = objectKey });
+}).RequireAuthorization();
+
+
+
+
+
+
 
 
 app.MapGet("/fetchhi", async (HttpContext context, NpgsqlDataSource db) =>

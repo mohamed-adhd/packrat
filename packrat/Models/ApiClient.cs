@@ -74,6 +74,18 @@ public class ApiClient
 
     }
 
+    public async Task DownloadAsync(string name, string size, string algo, string sourcepath, string finalname,string key)
+    {
+        _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", key);
+
+        using var response = await _http.GetAsync("/download_url");
+        response.EnsureSuccessStatusCode();
+
+        await using var file = File.Create(destinationPath);
+        await response.Content.CopyToAsync(file);
+    }
+
+
     public async Task UploadAsync(string filePath, string contentType, string keyu,IProgress<double>? progress = null)
     {
         try

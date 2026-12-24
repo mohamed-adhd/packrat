@@ -1,3 +1,4 @@
+using System.Net.Mime;
 using CommunityToolkit.Mvvm.Input;
 using System.Threading.Tasks;
 namespace packrat.ViewModels;
@@ -5,9 +6,25 @@ using System;
 using System.Collections.Generic;
 using CommunityToolkit;
 using packrat.Models;
+using Application;
+using Avalonia.Controls;
 using System.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.ObjectModel;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Platform.Storage;
+using System;
+using System.Linq;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using System.Collections.Generic;
+using Models;
+using System.IO;
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Platform.Storage;
 public partial class HistoryViewModel : ViewModelBase
 {
     [ObservableProperty] private ObservableCollection<HistoryItem> items = new();
@@ -21,6 +38,7 @@ public partial class HistoryViewModel : ViewModelBase
     [ObservableProperty] private int packsDone;
     [ObservableProperty] private string totalCompressed;
     [ObservableProperty] private string  mostusedalgo;
+    [ObservableProperty] private string  outputFolder;
 
 
 
@@ -71,10 +89,28 @@ void CloseOperation()
             
         _main.GoHome();
     }
+    private static TopLevel? GetTopLevel()
+    {
+        var lifetime = Application.Current?.ApplicationLifetime;
+        if (lifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            return desktop.MainWindow;
+        if (lifetime is ISingleViewApplicationLifetime single && single.MainView is not null)
+            return TopLevel.GetTopLevel(single.MainView);
+        return null;
+    }
     [RelayCommand]
     private async Task Download(HistoryItem item)
     {
-       
+        var topLevel = GetTopLevel();
+        if (topLevel is null) return;
+
+        var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Choose the output folder",
+            AllowMultiple = false
+        });
+        if (folders.Count > 0)
+            OutputFolder = folders[0].TryGetLocalPath() ?? "";
     }
 
     [RelayCommand]
