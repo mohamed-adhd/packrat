@@ -39,8 +39,7 @@ void CancelOperation(){
 [RelayCommand]
 void CloseOperation()
 {
-    isOperationVisible = false;
-    
+    IsOperationVisible = false;
 }
 
 

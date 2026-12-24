@@ -594,7 +594,7 @@
             <!-- Fidget spinner: visible while filling -->
             <Canvas Classes="fidget"
                     Width="64" Height="64"
-                    RenderTransformOrigin="50%,50%"
+                    RendeCloserTransformOrigin="50%,50%"
                     IsVisible="{Binding IsOperationRunning}">
               <!-- arms -->
               <Path Stroke="{StaticResource Orange}" StrokeThickness="7"
