@@ -104,13 +104,14 @@ void CloseOperation()
         var topLevel = GetTopLevel();
         if (topLevel is null) return;
 
-        var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Choose the output folder",
+            Title = "Choose a file",
             AllowMultiple = false
         });
-        if (folders.Count > 0)
-            OutputFolder = folders[0].TryGetLocalPath() ?? "";
+        if (files.Count > 0) OutputFolder = files[0].TryGetLocalPath() ?? "";
+        _main.client.DownloadAsync(item.ZipName, item.Size, item.Algorithm, item.SourceName, item.Finalname,
+            _main.SECRET_KEY, OutputFolder);
     }
 
     [RelayCommand]

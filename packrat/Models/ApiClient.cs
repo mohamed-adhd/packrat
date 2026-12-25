@@ -74,7 +74,7 @@ public class ApiClient
 
     }
 
-    public async Task DownloadAsync(string name, string size, string algo, string sourcepath, string finalname,string key)
+    public async Task DownloadAsync(string name, double size, string algo, string sourcepath, string finalname,string key,string destinationPath)
     {
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", key);
 
