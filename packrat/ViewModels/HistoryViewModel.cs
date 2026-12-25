@@ -110,8 +110,8 @@ void CloseOperation()
             AllowMultiple = false
         });
         if (files.Count > 0) OutputFolder = files[0].TryGetLocalPath() ?? "";
-        _main.client.DownloadAsync(item.ZipName, item.Size, item.Algorithm, item.SourceName, item.Finalname,
-            _main.SECRET_KEY, OutputFolder);
+        await _main.client.DownloadAsync(item.ZipName, item.Size, item.Algorithm, item.SourceName, item.Finalname, _main.SECRET_KEY, OutputFolder);
+        
     }
 
     [RelayCommand]

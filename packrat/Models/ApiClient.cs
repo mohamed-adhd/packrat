@@ -1,5 +1,5 @@
 using Avalonia.Controls.Shapes;
-
+using System.Threading;
 namespace packrat.Models;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using System.Net.Http.Headers;
 public record creds(string email, string password);
 record UploadUrlResponse(string Url, string Key);
+
 public record rescode(int code);
 public class Item
 {
@@ -25,6 +26,7 @@ public record regcreds(string email, string password,string name, string afterna
 public record wifereg(string name, double size,string source,string algo,string finalname);
 
 public record keyreg(string key);
+public  record Downresponse(string Url);
 public record res(bool pass);
 public class ApiClient
 {
@@ -74,17 +76,66 @@ public class ApiClient
 
     }
 
-    public async Task DownloadAsync(string name, double size, string algo, string sourcepath, string finalname,string key,string destinationPath)
-    {
-        _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", key);
 
-        using var response = await _http.GetAsync("/download_url");
+public async Task DownloadAsync(string name, double size, string algo, string sourcepath,string finalname, string authToken, string outputFolder, IProgress<double>? progress = null, CancellationToken ct = default)
+{
+    var destinationPath = Path.Combine(outputFolder, Path.GetFileName(name));
+    var tempPath = destinationPath + ".part";
+    try
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/download-url")
+        {
+            Content = JsonContent.Create(new
+            {
+                FileName = name,
+                Size = size,
+                Algo = algo,
+                Source = sourcepath,
+                FinalName = finalname
+            })
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", authToken);
+
+        using var resp = await _http.SendAsync(request, ct);
+        if (!resp.IsSuccessStatusCode)
+        {
+            var error = await resp.Content.ReadAsStringAsync(ct);
+            throw new Exception($"/download-url returned this shi {(int)resp.StatusCode}: {error}");
+        }
+        var info = await resp.Content.ReadFromJsonAsync<UploadUrlResponse>(cancellationToken: ct)
+                   ?? throw new InvalidOperationException("Empty download URL response.");
+
+        using var plain = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
+        using var response = await plain.GetAsync(info.Url, HttpCompletionOption.ResponseHeadersRead, ct);
         response.EnsureSuccessStatusCode();
 
-        await using var file = File.Create(destinationPath);
-        await response.Content.CopyToAsync(file);
-    }
+        long? total = response.Content.Headers.ContentLength;
+        Directory.CreateDirectory(outputFolder);
+        await using (var source = await response.Content.ReadAsStreamAsync(ct))
+        await using (var file = File.Create(tempPath))
+        {
+            var buffer = new byte[81920];
+            long done = 0;
+            int read;
+            while ((read = await source.ReadAsync(buffer, ct)) > 0)
+            {
+                await file.WriteAsync(buffer.AsMemory(0, read), ct);
+                done += read;
+                if (total > 0) progress?.Report(done * 100.0 / total.Value);
+            }
+        }
 
+        File.Move(tempPath, destinationPath, overwrite: true);
+    }
+    catch (HttpRequestException ex)
+    {
+        throw new Exception("Download failed twin ", ex);
+    }
+    finally
+    {
+        if (File.Exists(tempPath)) File.Delete(tempPath);
+    }
+}
 
     public async Task UploadAsync(string filePath, string contentType, string keyu,IProgress<double>? progress = null)
     {
