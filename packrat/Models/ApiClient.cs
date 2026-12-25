@@ -160,7 +160,7 @@ public async Task DownloadAsync(string name, double size, string algo, string so
         }
         catch (HttpRequestException ex)
         {
-            throw new Exception("Upload rejected by B2 (connection closed early). Check the presigned URL with curl.", ex);
+            throw new Exception("Upload rejected by B2 twin.", ex);
         }
         
     }

@@ -361,8 +361,20 @@ app.MapPost("/upload-url", async (UploadRequest req, HttpContext context, Npgsql
     cmd.Parameters.AddWithValue(req.FinalName);
 
     var id = await cmd.ExecuteScalarAsync();
-    if (id is null)
-        return Results.NotFound("Pack not found.");
+
+
+    await using var cmd = db.CreateCommand(
+        "UPDATE packs SET uploaded = TRUE" +
+        "WHERE name = $1 AND email = $2 AND size = $3 " +
+        "AND algo = $4 AND sourcepath = $5 AND finalname = $6 ;");
+    cmd.Parameters.AddWithValue(req.FileName);
+    cmd.Parameters.AddWithValue(email);
+    cmd.Parameters.AddWithValue(req.Size);
+    cmd.Parameters.AddWithValue(req.Algo);
+    cmd.Parameters.AddWithValue(req.Source);
+    cmd.Parameters.AddWithValue(req.FinalName);
+
+    await cmd.ExecuteScalarAsync();
 
     var folder = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(email))).ToLowerInvariant();
     var extension = Path.GetExtension(req.FileName).ToLowerInvariant();
