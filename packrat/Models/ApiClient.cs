@@ -137,8 +137,11 @@ public async Task DownloadAsync(string name, double size, string algo, string so
     }
 }
 
-    public async Task UploadAsync(string filePath, string contentType, string keyu,IProgress<double>? progress = null)
-    {
+public async Task UploadAsync(HistoryItem item, string contentType, string keyu, IProgress<double>? progress = null)
+{
+    var filePath = item.Finalname;
+    var info = new { FileName = item.ZipName, ContentType = contentType, Size = item.Size,
+        Source = item.SourceName, Algo = item.Algorithm, FinalName = item.Finalname };
         try
         {
 
