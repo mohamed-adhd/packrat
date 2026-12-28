@@ -369,7 +369,7 @@ app.MapPost("/upload-url", async (UploadRequest req, HttpContext context, Npgsql
         "AND algo = $4 AND sourcepath = $5 AND finalname = $6 ;");
     cmd.Parameters.AddWithValue(req.FileName);
     cmd.Parameters.AddWithValue(email);
-    cmd.Parameters.AddWithValue(req.Size);
+    cmd.Parameters.AddWithValue(req.size);
     cmd.Parameters.AddWithValue(req.Algo);
     cmd.Parameters.AddWithValue(req.Source);
     cmd.Parameters.AddWithValue(req.FinalName);
