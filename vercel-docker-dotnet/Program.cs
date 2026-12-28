@@ -340,8 +340,6 @@ var s3Client = new AmazonS3Client(
 
 
 
-
-
 app.MapPost("/upload-url", async (UploadRequest req, HttpContext context, NpgsqlDataSource db) =>
 {
     var email = context.User.FindFirst(ClaimTypes.Email)?.Value;
@@ -361,20 +359,12 @@ app.MapPost("/upload-url", async (UploadRequest req, HttpContext context, Npgsql
     cmd.Parameters.AddWithValue(req.FinalName);
 
     var id = await cmd.ExecuteScalarAsync();
+    if (id is null)
+        return Results.NotFound("Pack not found.");
 
-
-    await using var cmd = db.CreateCommand(
-        "UPDATE packs SET uploaded = TRUE" +
-        "WHERE name = $1 AND email = $2 AND size = $3 " +
-        "AND algo = $4 AND sourcepath = $5 AND finalname = $6 ;");
-    cmd.Parameters.AddWithValue(req.FileName);
-    cmd.Parameters.AddWithValue(email);
-    cmd.Parameters.AddWithValue(req.size);
-    cmd.Parameters.AddWithValue(req.Algo);
-    cmd.Parameters.AddWithValue(req.Source);
-    cmd.Parameters.AddWithValue(req.FinalName);
-
-    await cmd.ExecuteScalarAsync();
+    await using var update = db.CreateCommand("UPDATE packs SET uploaded = TRUE WHERE id = $1;");
+    update.Parameters.AddWithValue(id);
+    await update.ExecuteNonQueryAsync();
 
     var folder = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(email))).ToLowerInvariant();
     var extension = Path.GetExtension(req.FileName).ToLowerInvariant();
@@ -391,10 +381,6 @@ app.MapPost("/upload-url", async (UploadRequest req, HttpContext context, Npgsql
 
     return Results.Ok(new { url, key = objectKey });
 }).RequireAuthorization();
-
-
-
-
 
 
 
