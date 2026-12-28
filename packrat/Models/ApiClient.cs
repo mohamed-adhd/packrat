@@ -140,6 +140,10 @@ public async Task DownloadAsync(string name, double size, string algo, string so
     }
 }
 
+public async Task<bool> DeleteAsync(string key,string name, double size, string algo, string sourcepath,string finalname, string authToken,)
+{
+    
+}
 public async Task UploadAsync(HistoryItem item, string contentType, string keyu, IProgress<double>? progress = null)
 {
     var filePath = item.Finalname;

@@ -337,7 +337,25 @@ var s3Client = new AmazonS3Client(
         ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED
     });
 
+app.MapPost("/delete", async (UploadRequest req, HttpContext context, NpgsqlDataSource db)) =>
+{
+    var email = context.User.FindFirst(ClaimTypes.Email)?.Value;
+    if (string.IsNullOrEmpty(email))
+        return Results.Unauthorized();
 
+    await using var cmd = db.CreateCommand(
+        "DELETE FROM packs " +
+        "WHERE name = $1 AND email = $2 AND size = $3 " +
+        "AND algo = $4 AND sourcepath = $5 AND finalname = $6 ;");
+    cmd.Parameters.AddWithValue(req.FileName);
+    cmd.Parameters.AddWithValue(email);
+    cmd.Parameters.AddWithValue(req.Size);
+    cmd.Parameters.AddWithValue(req.Algo);
+    cmd.Parameters.AddWithValue(req.Source);
+    cmd.Parameters.AddWithValue(req.FinalName);
+    await cmd.ExecuteScalarAsync();
+
+}
 
 
 app.MapPost("/upload-url", async (UploadRequest req, HttpContext context, NpgsqlDataSource db) =>
