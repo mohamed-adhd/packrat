@@ -13,6 +13,13 @@ public record creds(string email, string password);
 record UploadUrlResponse(string Url, string Key);
 
 public record rescode(int code);
+
+public record download(
+    string FileName,
+    double Size,
+    string Algo,
+    string Source,
+    string FinalName);
 public class Item
 {
     public string Name { get; set; }
@@ -83,20 +90,10 @@ public async Task DownloadAsync(string name, double size, string algo, string so
     var tempPath = destinationPath + ".part";
     try
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/download-url")
-        {
-            Content = JsonContent.Create(new
-            {
-                FileName = name,
-                Size = size,
-                Algo = algo,
-                Source = sourcepath,
-                FinalName = finalname
-            })
-        };
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", authToken);
+        _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", authToken);
+        var resp=await _http.PostAsJsonAsync("/download-url", new download(name, size, algo, sourcepath, finalname));
 
-        using var resp = await _http.SendAsync(request, ct);
+
         if (!resp.IsSuccessStatusCode)
         {
             var error = await resp.Content.ReadAsStringAsync(ct);
@@ -148,8 +145,7 @@ public async Task UploadAsync(HistoryItem item, string contentType, string keyu,
 
             _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", keyu);
 
-            var resp = await _http.PostAsJsonAsync("/upload-url",
-                new { FileName = Path.GetFileName(filePath), ContentType = contentType });
+            var resp = await _http.PostAsJsonAsync("/upload-url", info);
             resp.EnsureSuccessStatusCode();
             var (url, key) = await resp.Content.ReadFromJsonAsync<UploadUrlResponse>();
             Console.WriteLine(url);

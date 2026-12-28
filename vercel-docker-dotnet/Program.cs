@@ -362,7 +362,7 @@ app.MapPost("/upload-url", async (UploadRequest req, HttpContext context, Npgsql
     if (id is null)
         return Results.NotFound("Pack not found.");
 
-    await using var update = db.CreateCommand("UPDATE packs SET uploaded = TRUE WHERE id = $1;");
+    await using var update = db.CreateCommand("UPDATE packs SET status = TRUE WHERE id = $1;");
     update.Parameters.AddWithValue(id);
     await update.ExecuteNonQueryAsync();
 
