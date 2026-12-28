@@ -140,8 +140,8 @@ public async Task DownloadAsync(string name, double size, string algo, string so
     }
 }
 
-public async Task<bool> DeleteAsync(string key, string name, double size, string algo, string sourcepath,
-    string finalname, string authToken, IProgress<double>? progress = null, CancellationToken ct = default)
+public async Task<bool> DeleteAsync(string name, double size, string algo, string sourcepath,
+    string finalname, string authToken,  CancellationToken ct = default)
 {
     try
     {

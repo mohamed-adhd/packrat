@@ -155,6 +155,20 @@ void CloseOperation()
     [RelayCommand]
     private async Task Delete(HistoryItem item)
     {
+        IsOperationDone = false;
+        IsOperationVisible = true;
+        IsOperationRunning = true;
+        StatusText = "deleting";
+            _cts = new CancellationTokenSource();
+
+            await _main.client.DeleteAsync(item.ZipName, item.Size, item.Algorithm,
+                item.SourceName, item.Finalname, _main.SECRET_KEY, _cts.Token);
+            UploadPercent = 100;
+            IsOperationDone = false;
+            IsOperationRunning = true;
+            IsOperationVisible = true;
+            StatusText = "Delete complete";
+        
         
         Items.Remove(item);   
     }

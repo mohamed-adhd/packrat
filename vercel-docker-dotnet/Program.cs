@@ -337,7 +337,7 @@ var s3Client = new AmazonS3Client(
         ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED
     });
 
-app.MapPost("/delete", async (UploadRequest req, HttpContext context, NpgsqlDataSource db)) =>
+app.MapPost("/delete", async (UploadRequest req, HttpContext context, NpgsqlDataSource db) =>
 {
     var email = context.User.FindFirst(ClaimTypes.Email)?.Value;
     if (string.IsNullOrEmpty(email))
@@ -367,7 +367,7 @@ app.MapPost("/delete", async (UploadRequest req, HttpContext context, NpgsqlData
 
     return Results.Ok();
 
-}
+}).RequireAuthorization();
 
 
 app.MapPost("/upload-url", async (UploadRequest req, HttpContext context, NpgsqlDataSource db) =>
