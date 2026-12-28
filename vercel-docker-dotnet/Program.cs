@@ -618,8 +618,7 @@ static string ToNpgsql(string url)
 
 
 
-record UploadRequest(string FileName, string ContentTypestring,double size ,string source,string algo,string finalname );
-
+record UploadRequest(string FileName, string? ContentType, double Size, string Source, string Algo, string FinalName);
 record wifereg (string name, double size,string source,string algo,string finalname);
 record RegisterRequest(string name,string aftername,string email, string password);
 public record LoginResponse(int code, string? token = null, int? paks = null, double? total = null, string? best = null);
