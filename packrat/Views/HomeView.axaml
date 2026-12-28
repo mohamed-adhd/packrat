@@ -325,13 +325,13 @@
                      Width="240" Height="240"
                      HorizontalAlignment="Center"
                      VerticalAlignment="Top"
-                     StartAngle="180" SweepAngle="129.6"
+                     StartAngle="180" SweepAngle="{Binding SweepAngle}"
                      Stroke="{StaticResource WarmRed}"
                      StrokeThickness="18"
                      StrokeLineCap="Round"/>
 
                 <TextBlock x:Name="PercentText"
-                           Text="72%"
+                           Text="{Binding Statpercent}"
                            Foreground="{StaticResource TextMain}"
                            FontSize="40"
                            FontWeight="Bold"

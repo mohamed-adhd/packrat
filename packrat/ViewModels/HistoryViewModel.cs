@@ -164,8 +164,8 @@ void CloseOperation()
             await _main.client.DeleteAsync(item.ZipName, item.Size, item.Algorithm,
                 item.SourceName, item.Finalname, _main.SECRET_KEY, _cts.Token);
             UploadPercent = 100;
-            IsOperationDone = false;
-            IsOperationRunning = true;
+            IsOperationDone = true;
+            IsOperationRunning = false;
             IsOperationVisible = true;
             StatusText = "Delete complete";
         
