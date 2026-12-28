@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("packrat")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+aa10cc6f40b0d59f6fef5a960b1d358b2a8ba522")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6ab921fb6715ed6df820fe36e19ccfeed0487811")]
 [assembly: System.Reflection.AssemblyProductAttribute("packrat")]
 [assembly: System.Reflection.AssemblyTitleAttribute("packrat")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

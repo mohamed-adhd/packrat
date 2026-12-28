@@ -69,8 +69,11 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public async void GoHistory()
     {
-        var list = await client.fetchistory(SECRET_KEY);
-        Items = new ObservableCollection<HistoryItem>(list);
+        if ( Items.Count == 0)
+        {
+            var list = await client.fetchistory(SECRET_KEY);
+            Items = new ObservableCollection<HistoryItem>(list);
+        }
         Current_page = new HistoryViewModel(this);
     } 
     public void GoStatus()=> Current_page = new StatusViewModel(this);

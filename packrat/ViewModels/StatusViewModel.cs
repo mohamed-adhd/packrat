@@ -1,6 +1,6 @@
 using System;
 using CommunityToolkit.Mvvm.Input;
-
+using System.Threading.Tasks;
 namespace packrat.ViewModels;
 using System.Collections.Generic;
 using static Math;
@@ -20,16 +20,37 @@ public partial class StatusViewModel : ViewModelBase
     public StatusViewModel(MainWindowViewModel cur)
     {
         _main = cur;
-        var raw = _main.Total?.Replace(',', '.');  
+        var raw = _main.Total?.Replace(',', '.');
 
         if (double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
         {
-            UsedPercent = Convert.ToInt32(number);  
+            var percent = Math.Clamp(number / 200.0 * 100, 0, 100);
+
+            UsedPercent = (int)Math.Round(percent); 
+            UsageText = $"{UsedPercent}%";           
         }
 
-        Zips = _main.Items;
-
+        _ = LoadAsync(); 
     }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            if (_main.Items.Count == 0)
+            {
+                var list = await _main.client.fetchistory(_main.SECRET_KEY);
+                _main.Items = new ObservableCollection<HistoryItem>(list);
+            }
+
+            Zips = _main.Items;
+        }
+        catch (Exception ex)
+        {
+            UsageText = $"Could not load dat shi: {ex.Message}";
+        }
+    }
+
 
     [RelayCommand]
     public void UpgradePlan()
@@ -42,8 +63,9 @@ public partial class StatusViewModel : ViewModelBase
         _main.Logout();
         }
     [RelayCommand]
-    public void switchistory()
+    public async  void switchistory()
     {
+        
         _main.GoHistory();
     }
     [RelayCommand]

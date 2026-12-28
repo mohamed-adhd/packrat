@@ -21,8 +21,10 @@ public partial class HomeViewModel : ViewModelBase
 
         if (double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
         {
-            Statpercent = $"{number:0}%";
-            SweepAngle = Math.Clamp(number, 0, 100) * 1.8;
+            var percent = Math.Clamp(number / 200.0 * 100, 0, 100);
+
+            Statpercent = $"{percent:0}%";
+            SweepAngle = percent * 1.8; 
         }
         else
         {
