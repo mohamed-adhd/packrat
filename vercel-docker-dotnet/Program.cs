@@ -342,9 +342,10 @@ app.MapPost("/delete", async (UploadRequest req, HttpContext context, NpgsqlData
     var email = context.User.FindFirst(ClaimTypes.Email)?.Value;
     if (string.IsNullOrEmpty(email))
         return Results.Unauthorized();
+        
 
     await using var cmd = db.CreateCommand(
-        "DELETE FROM packs " +
+        "SELECT id FROM packs " +
         "WHERE name = $1 AND email = $2 AND size = $3 " +
         "AND algo = $4 AND sourcepath = $5 AND finalname = $6 ;");
     cmd.Parameters.AddWithValue(req.FileName);
@@ -353,7 +354,18 @@ app.MapPost("/delete", async (UploadRequest req, HttpContext context, NpgsqlData
     cmd.Parameters.AddWithValue(req.Algo);
     cmd.Parameters.AddWithValue(req.Source);
     cmd.Parameters.AddWithValue(req.FinalName);
-    await cmd.ExecuteScalarAsync();
+    var id = await cmd.ExecuteScalarAsync();
+    if (id is null) return Results.NotFound("Pack not found.");
+
+    var folder = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(email!))).ToLowerInvariant();
+    var extension = Path.GetExtension(req.FileName).ToLowerInvariant();
+    await s3Client.DeleteObjectAsync(bucket, $"uploads/{folder}/{id}{extension}");
+
+    await using var del = db.CreateCommand("DELETE FROM packs WHERE id = $1;");
+    del.Parameters.AddWithValue(id);
+    await del.ExecuteNonQueryAsync();
+
+    return Results.Ok();
 
 }
 

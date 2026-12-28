@@ -140,10 +140,30 @@ public async Task DownloadAsync(string name, double size, string algo, string so
     }
 }
 
-public async Task<bool> DeleteAsync(string key,string name, double size, string algo, string sourcepath,string finalname, string authToken,)
+public async Task<bool> DeleteAsync(string key, string name, double size, string algo, string sourcepath,
+    string finalname, string authToken, IProgress<double>? progress = null, CancellationToken ct = default)
 {
-    
+    try
+    {
+        _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", authToken);
+        var resp = await _http.PostAsJsonAsync("/delete", new download(name, size, algo, sourcepath, finalname));
+
+
+        if (!resp.IsSuccessStatusCode)
+        {
+            var error = await resp.Content.ReadAsStringAsync(ct);
+            throw new Exception($"/download-url returned this shi {(int)resp.StatusCode}: {error}");
+        }
+        return true;
+        
+
+    }
+    catch (HttpRequestException ex)
+    {
+        throw new Exception("Delete failed twin ", ex);
+    }
 }
+
 public async Task UploadAsync(HistoryItem item, string contentType, string keyu, IProgress<double>? progress = null)
 {
     var filePath = item.Finalname;
