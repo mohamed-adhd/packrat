@@ -72,9 +72,17 @@
               "target": "Package",
               "version": "[8.4.1, )"
             },
+            "K4os.Compression.LZ4.Streams": {
+              "target": "Package",
+              "version": "[1.3.10, )"
+            },
             "Npgsql": {
               "target": "Package",
               "version": "[11.0.0, )"
+            },
+            "ZstdSharp.Port": {
+              "target": "Package",
+              "version": "[0.9.1, )"
             }
           },
           "imports": [

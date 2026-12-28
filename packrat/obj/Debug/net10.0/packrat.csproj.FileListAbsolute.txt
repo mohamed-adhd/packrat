@@ -97,3 +97,8 @@
 /home/bro/my-creations/packrat/packrat/obj/Debug/net10.0/packrat.pdb
 /home/bro/my-creations/packrat/packrat/obj/Debug/net10.0/packrat.genruntimeconfig.cache
 /home/bro/my-creations/packrat/packrat/obj/Debug/net10.0/ref/packrat.dll
+/home/bro/my-creations/packrat/packrat/bin/Debug/net10.0/K4os.Compression.LZ4.dll
+/home/bro/my-creations/packrat/packrat/bin/Debug/net10.0/K4os.Compression.LZ4.Streams.dll
+/home/bro/my-creations/packrat/packrat/bin/Debug/net10.0/K4os.Hash.xxHash.dll
+/home/bro/my-creations/packrat/packrat/bin/Debug/net10.0/System.IO.Pipelines.dll
+/home/bro/my-creations/packrat/packrat/bin/Debug/net10.0/ZstdSharp.dll

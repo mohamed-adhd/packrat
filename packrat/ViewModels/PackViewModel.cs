@@ -96,6 +96,14 @@ public partial class PackViewModel : ViewModelBase
             {
                 s= await Task.Run(() => _compress.BROTLI(OutputFolder,SourcePath,OutputFileName));
             }
+            else if (SelectedAlgorithm == "Zstd")
+            {
+                s= await Task.Run(() => _compress.ZSTD(OutputFolder,SourcePath,OutputFileName));
+            }
+            else if (SelectedAlgorithm == "LZ4")
+            {
+                s= await Task.Run(() => _compress.LZ4(OutputFolder,SourcePath,OutputFileName));
+            }
             switch (s)
             {
                 case 97 :
@@ -141,6 +149,14 @@ public partial class PackViewModel : ViewModelBase
             {
                 s= await Task.Run(() => _compress.BROTLI_FOLDER(OutputFolder,SourcePath,OutputFileName));
 
+            }
+            else if (SelectedAlgorithm == "Zstd")
+            {
+                s= await Task.Run(() => _compress.ZSTD_FOLDER(OutputFolder,SourcePath,OutputFileName));
+            }
+            else if (SelectedAlgorithm == "LZ4")
+            {
+                s= await Task.Run(() => _compress.LZ4_FOLDER(OutputFolder,SourcePath,OutputFileName));
             }
             switch (s)
             {
@@ -199,21 +215,21 @@ public partial class PackViewModel : ViewModelBase
     {
         string finalname = "";
         long sf=0;
-        if (selectedAlgorithm == "Brotli")
+        string ex = ".br";
+        if (selectedAlgorithm == "Zstd")
         {
-            if (!IsFolderMode)
-            {
-                sf = new FileInfo(OutputFolder+OutputFileName+".br").Length;
-                finalname = OutputFolder + OutputFileName + ".br";
-            }
-            else
-            {
-                sf = new DirectoryInfo(OutputFolder+OutputFileName+".tar.br")
-                    .EnumerateFiles("*", SearchOption.AllDirectories)
-                    .Sum(file => file.Length);
-                finalname = OutputFolder + OutputFileName + ".tar.br";
-            }
+            ex = ".zst";
         }
+        else if (selectedAlgorithm == "LZ4")
+        {
+            ex = ".lz4";
+        }
+        if (IsFolderMode)
+        {
+            ex = ".tar" + ex;
+        }
+        finalname = Path.Combine(OutputFolder, OutputFileName.EndsWith(ex) ? OutputFileName : OutputFileName + ex);
+        sf = new FileInfo(finalname).Length;
         
         
         await _main.client.record_that_shi(_main.SECRET_KEY);

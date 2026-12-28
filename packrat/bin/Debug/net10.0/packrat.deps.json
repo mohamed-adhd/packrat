@@ -15,7 +15,9 @@
           "Avalonia.Themes.Fluent": "12.0.4",
           "AvaloniaUI.DiagnosticsSupport": "2.2.1",
           "CommunityToolkit.Mvvm": "8.4.1",
-          "Npgsql": "11.0.0"
+          "K4os.Compression.LZ4.Streams": "1.3.10",
+          "Npgsql": "11.0.0",
+          "ZstdSharp.Port": "0.9.1"
         },
         "runtime": {
           "packrat.dll": {}
@@ -402,6 +404,35 @@
           }
         }
       },
+      "K4os.Compression.LZ4/1.3.10": {
+        "runtime": {
+          "lib/net10.0/K4os.Compression.LZ4.dll": {
+            "assemblyVersion": "1.3.10.0",
+            "fileVersion": "1.3.10.0"
+          }
+        }
+      },
+      "K4os.Compression.LZ4.Streams/1.3.10": {
+        "dependencies": {
+          "K4os.Compression.LZ4": "1.3.10",
+          "K4os.Hash.xxHash": "1.0.8",
+          "System.IO.Pipelines": "11.0.0"
+        },
+        "runtime": {
+          "lib/net10.0/K4os.Compression.LZ4.Streams.dll": {
+            "assemblyVersion": "1.3.10.0",
+            "fileVersion": "1.3.10.0"
+          }
+        }
+      },
+      "K4os.Hash.xxHash/1.0.8": {
+        "runtime": {
+          "lib/net6.0/K4os.Hash.xxHash.dll": {
+            "assemblyVersion": "1.0.8.0",
+            "fileVersion": "1.0.8.0"
+          }
+        }
+      },
       "MicroCom.Runtime/0.11.4": {
         "runtime": {
           "lib/net5.0/MicroCom.Runtime.dll": {
@@ -590,11 +621,27 @@
           }
         }
       },
+      "System.IO.Pipelines/11.0.0": {
+        "runtime": {
+          "lib/net10.0/System.IO.Pipelines.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.26.53018"
+          }
+        }
+      },
       "Tmds.DBus.Protocol/0.92.0": {
         "runtime": {
           "lib/net9.0/Tmds.DBus.Protocol.dll": {
             "assemblyVersion": "0.92.0.0",
             "fileVersion": "0.92.0.0"
+          }
+        }
+      },
+      "ZstdSharp.Port/0.9.1": {
+        "runtime": {
+          "lib/net9.0/ZstdSharp.dll": {
+            "assemblyVersion": "0.9.1.0",
+            "fileVersion": "0.9.1.0"
           }
         }
       }
@@ -760,6 +807,27 @@
       "path": "harfbuzzsharp.nativeassets.win32/8.3.1.3",
       "hashPath": "harfbuzzsharp.nativeassets.win32.8.3.1.3.nupkg.sha512"
     },
+    "K4os.Compression.LZ4/1.3.10": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-l3g0kcCqfBexHwKj376uqYexxXZr/w0RpnhVR/Xu0w/B3tvbFG4hF5vyXJqkd6N8y8S7mrSe+0YOm07GbLlmmg==",
+      "path": "k4os.compression.lz4/1.3.10",
+      "hashPath": "k4os.compression.lz4.1.3.10.nupkg.sha512"
+    },
+    "K4os.Compression.LZ4.Streams/1.3.10": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-Rl5BJTcV9F6C2kn70DAaCY9BKAP5DNbOIoU3QnmE/0eMWkxah//U9Gpskame1QEzJAP6XXmvo6Z/PgGF+S0/pQ==",
+      "path": "k4os.compression.lz4.streams/1.3.10",
+      "hashPath": "k4os.compression.lz4.streams.1.3.10.nupkg.sha512"
+    },
+    "K4os.Hash.xxHash/1.0.8": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-Wp2F7BamQ2Q/7Hk834nV9vRQapgcr8kgv9Jvfm8J3D0IhDqZMMl+a2yxUq5ltJitvXvQfB8W6K4F4fCbw/P6YQ==",
+      "path": "k4os.hash.xxhash/1.0.8",
+      "hashPath": "k4os.hash.xxhash.1.0.8.nupkg.sha512"
+    },
     "MicroCom.Runtime/0.11.4": {
       "type": "package",
       "serviceable": true,
@@ -837,12 +905,26 @@
       "path": "system.io.hashing/11.0.0",
       "hashPath": "system.io.hashing.11.0.0.nupkg.sha512"
     },
+    "System.IO.Pipelines/11.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-F3biHUDT5JWIKhEcZrRjKuYy7XGZOe3GOU2N6rSOQeZBx+Ko/PY7K+VaC3BwD+ofQ9k0MXIhEB7uqJSRkZAkQQ==",
+      "path": "system.io.pipelines/11.0.0",
+      "hashPath": "system.io.pipelines.11.0.0.nupkg.sha512"
+    },
     "Tmds.DBus.Protocol/0.92.0": {
       "type": "package",
       "serviceable": true,
       "sha512": "sha512-h7IMakm0PF2jxiagoysoAjrzzLQ0UBdnSXQL5kb17YW0Fvyo12Tg96A99QkzwktWRrd7H+Uw9EzjasNLUfGYlA==",
       "path": "tmds.dbus.protocol/0.92.0",
       "hashPath": "tmds.dbus.protocol.0.92.0.nupkg.sha512"
+    },
+    "ZstdSharp.Port/0.9.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-aPp8RlT857yr/2KcUs1VxeSGnsdyJVoUwxcQWl1EWlt540GJ7C8ufR+nRwUX/4M5DQScwL3FkcJxw0cE7UKrAg==",
+      "path": "zstdsharp.port/0.9.1",
+      "hashPath": "zstdsharp.port.0.9.1.nupkg.sha512"
     }
   }
 }

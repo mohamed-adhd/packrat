@@ -92,6 +92,18 @@ public async Task DownloadAsync(string name, double size, string algo, string so
        destinationPath = Path.Combine(outputFolder, Path.GetFileName(name)+".br");
 
     }
+    else if (algo == "Zstd")
+    {
+       destinationPath = Path.Combine(outputFolder, Path.GetFileName(name)+".zst");
+    }
+    else if (algo == "LZ4")
+    {
+       destinationPath = Path.Combine(outputFolder, Path.GetFileName(name)+".lz4");
+    }
+    if (finalname.Contains(".tar.") && !name.Contains(".tar"))
+    {
+       destinationPath = destinationPath.Insert(destinationPath.LastIndexOf('.'), ".tar");
+    }
     var tempPath = destinationPath + ".part";
     
     try
