@@ -86,8 +86,14 @@ public class ApiClient
 
 public async Task DownloadAsync(string name, double size, string algo, string sourcepath,string finalname, string authToken, string outputFolder, IProgress<double>? progress = null, CancellationToken ct = default)
 {
-    var destinationPath = Path.Combine(outputFolder, Path.GetFileName(name));
+    string  destinationPath="";
+    if (algo == "Brotli")
+    {
+       destinationPath = Path.Combine(outputFolder, Path.GetFileName(name)+".br");
+
+    }
     var tempPath = destinationPath + ".part";
+    
     try
     {
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", authToken);

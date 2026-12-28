@@ -96,8 +96,7 @@ void CloseOperation()
         if (lifetime is ISingleViewApplicationLifetime single && single.MainView is not null)
             return TopLevel.GetTopLevel(single.MainView);
         return null;
-    }
-    [RelayCommand]
+    }[RelayCommand]
     private async Task Download(HistoryItem item)
     {
         var topLevel = GetTopLevel();
@@ -108,14 +107,37 @@ void CloseOperation()
         var folder = folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
         if (folder is null) return;
 
+        UploadPercent = 0;
+        StatusText = "Download";
+        IsOperationDone = false;
+        IsOperationRunning = true;
+        IsOperationVisible = true;
+
+        _cts = new CancellationTokenSource();
+        var progress = new Progress<double>(p => UploadPercent = p);
+
         try
         {
             await _main.client.DownloadAsync(item.ZipName, item.Size, item.Algorithm,
-                item.SourceName, item.Finalname, _main.SECRET_KEY, folder);
+                item.SourceName, item.Finalname, _main.SECRET_KEY, folder, progress, _cts.Token);
+            UploadPercent = 100;
+            StatusText = "Download complete";
         }
-        catch (Exception ex) { Console.WriteLine(ex); }
+        catch (OperationCanceledException)
+        {
+            StatusText = "Download cancelled twin";
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex);
+            StatusText = "Download failed bitch";
+        }
+        finally
+        {
+            IsOperationRunning = false;
+            IsOperationDone = true;  
+        }
     }
-
     [RelayCommand]
     private async Task Upload(HistoryItem item)
     {
